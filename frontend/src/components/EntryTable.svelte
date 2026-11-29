@@ -1,11 +1,13 @@
 <script lang="ts">
-	let { rows, sessionId, selectedEntryId } = $props()
 
   import { get } from 'svelte/store'
   import { t, selectEntry, settings } from '../stores/app'
   import KeePassIcon from '../lib/icons/KeePassIcon.svelte'
   import type { EntryRow } from '../lib/types'
-  const hide = $derived(get(settings).hidePasswords)
+
+  let { rows, sessionId, selectedEntryId } = $props()
+  const T = $derived($t)
+  const hide = $derived($settings.hidePasswords)
 
   // sortable columns (KeePassXC defaults: Group, Title, Username, Password, URL, Notes, Expires, Modified, ...)
   let sortKey = $state<string>('')

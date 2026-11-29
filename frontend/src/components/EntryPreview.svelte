@@ -1,5 +1,4 @@
 <script lang="ts">
-	let { sessionId, entryId } = $props()
 
   import { onMount, onDestroy } from 'svelte'
   import { get } from 'svelte/store'
@@ -8,7 +7,10 @@
   import * as api from '../../wailsjs/go/main/App'
   import type { EntryDetail } from '../lib/types'
   import { estimateEntropyLocal } from '../lib/entropy'
-  const hide = $derived(get(settings).hidePasswords)
+
+  let { sessionId, entryId } = $props()
+  const T = $derived($t)
+  const hide = $derived($settings.hidePasswords)
   let revealed = $state(false)
   let detail = $state<EntryDetail | null>(null)
   let totp = $state<{ code: string; seconds: number } | null>(null)

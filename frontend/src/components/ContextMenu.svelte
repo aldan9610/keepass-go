@@ -1,9 +1,9 @@
 <script lang="ts">
-	let { x, y, kind, hasSelection, onClose } = $props()
 
   import { get } from 'svelte/store'
   import { t } from '../stores/app'
-  const T = $derived(get(t))
+  let { x, y, kind, hasSelection, onClose } = $props()
+  const T = $derived($t)
 
   const items = $derived(
     kind === 'entry'

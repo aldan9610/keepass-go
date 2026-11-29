@@ -4,10 +4,10 @@
   import { openDatabaseDialog, currentTab, saveActiveDatabase } from '../lib/actions'
   import type { EntryRow } from '../lib/types'
 
-  const T = $derived(get(t))
-  const hasTabs = $derived(get(tabs).length > 0)
+  const T = $derived($t)
+  const hasTabs = $derived($tabs.length > 0)
   const tab = $derived(
-    get(tabs).find((x) => x.info.id === get(activeTabId)) ?? null,
+    $tabs.find((x) => x.info.id === get(activeTabId)) ?? null,
   )
 
   function emit(name: string) {
@@ -35,10 +35,10 @@
   <!-- tabs area (KeePassXC keeps tabs at the top of the database area) -->
   {#if hasTabs}
     <div class="db-tabs">
-      {#each get(tabs) as x (x.info.id)}
+      {#each $tabs as x (x.info.id)}
         <div
           class="db-tab"
-          class:active={x.info.id === get(activeTabId)}
+          class:active={x.info.id === $activeTabId}
           onclick={() => tabClick(x.info.id)}
         >
           <span class="db-tab-name">{x.info.fileName}{x.info.dirty ? ' •' : ''}</span>

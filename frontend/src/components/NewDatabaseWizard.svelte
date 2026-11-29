@@ -4,7 +4,7 @@
   import { addTab } from '../lib/actions'
   import * as api from '../../wailsjs/go/main/App'
 
-  const T = $derived(get(t))
+  const T = $derived($t)
 
   let step = $state(1)
   let path = $state('')

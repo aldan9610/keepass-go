@@ -3,7 +3,7 @@
   import { t, modal } from '../stores/app'
   import { openDatabaseDialog } from '../lib/actions'
 
-  const T = $derived(get(t))
+  const T = $derived($t)
 </script>
 
 <div class="welcome">

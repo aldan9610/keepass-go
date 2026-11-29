@@ -4,8 +4,8 @@
   import { openDatabaseWithCredentials } from '../lib/actions'
   import * as api from '../../wailsjs/go/main/App'
 
-  const T = $derived(get(t))
-  const m = $derived(get(modal))
+  const T = $derived($t)
+  const m = $derived($modal)
 
   let path = $state('')
   let password = $state('')

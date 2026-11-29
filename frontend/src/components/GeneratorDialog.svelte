@@ -1,5 +1,4 @@
 <script lang="ts">
-	let {embedded = false} = $props()
 
   import { get } from 'svelte/store'
   import { t, toast, copyText } from '../stores/app'
@@ -8,7 +7,8 @@
   import * as api from '../../wailsjs/go/main/App'
 
   // embedded = opened from the entry editor (no backdrop close-on-outside)
-  const T = $derived(get(t))
+  let { embedded = false, onUse, onClose } = $props()
+  const T = $derived($t)
 
   let cfg = $state<GeneratorConfig>({
     length: 32,

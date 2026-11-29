@@ -4,7 +4,7 @@
   import * as api from '../../wailsjs/go/main/App'
   import type { Settings } from '../lib/types'
 
-  const T = $derived(get(t))
+  const T = $derived($t)
   let form = $state<Settings>({ ...get(settings) })
   let activeTab = $state('general')
   let busy = $state(false)

@@ -2,7 +2,7 @@
   import { get } from 'svelte/store'
   import { modal, t } from '../stores/app'
 
-  const T = $derived(get(t))
+  const T = $derived($t)
 
   function close() {
     modal.set({ kind: null, payload: {} })

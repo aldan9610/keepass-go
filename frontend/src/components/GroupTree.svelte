@@ -1,67 +1,73 @@
 <script lang="ts">
-	let { node, sessionId, selectedId, depth = 0 } = $props()
-
-  import { get } from 'svelte/store'
   import { t, selectGroup } from '../stores/app'
   import KeePassIcon from '../lib/icons/KeePassIcon.svelte'
   import type { GroupNode } from '../lib/types'
-  const T = $derived(get(t))
-  let expanded = $state(node.expanded)
 
-  function toggle() {
-    expanded = !expanded
+  let { node, sessionId, selectedId }: { node: GroupNode; sessionId: string; selectedId: string } =
+    $props()
+
+  const T = $derived($t)
+
+  // local expansion state keyed by group id
+  let expanded = $state<Record<string, boolean>>({ [node.id]: true })
+
+  interface FlatNode {
+    n: GroupNode
+    depth: number
   }
 
-  function select() {
-    selectGroup(sessionId, node.id)
+  // flatten the tree according to expansion state (iterative, no recursion in markup)
+  const flat = $derived.by(() => {
+    const out: FlatNode[] = []
+    const walk = (n: GroupNode, depth: number) => {
+      out.push({ n, depth })
+      if (expanded[n.id] && n.children) {
+        for (const c of n.children) walk(c, depth + 1)
+      }
+    }
+    walk(node, 0)
+    return out
+  })
+
+  function toggle(id: string) {
+    expanded[id] = !expanded[id]
+    expanded = { ...expanded }
   }
 
-  function onContext(e: MouseEvent) {
+  function select(n: GroupNode) {
+    selectGroup(sessionId, n.id)
+  }
+
+  function onContext(e: MouseEvent, n: GroupNode) {
     e.preventDefault()
-    select()
+    select(n)
     window.dispatchEvent(
-      new CustomEvent('keepass:groupContext', { detail: { x: e.clientX, y: e.clientY, groupId: node.id } }),
+      new CustomEvent('keepass:groupContext', {
+        detail: { x: e.clientX, y: e.clientY, groupId: n.id },
+      }),
     )
   }
 </script>
 
-<div class="tree-node" class:selected={selectedId === node.id} style="padding-left:{6 + depth * 4}px" onclick={select} oncontextmenu={onContext}>
-  {#if node.children && node.children.length > 0}
-    <span class="expander" onclick={(e) => { e.stopPropagation(); toggle }}>{expanded ? '▾' : '▸'}</span>
-  {:else}
-    <span class="expander-placeholder"></span>
-  {/if}
-  <span class="icon"><KeePassIcon id={node.iconId} size={15} /></span>
-  <span class="name">{node.isRecycleBin ? T('recycleBin') : node.name}</span>
-  <span class="count">{node.allEntries}</span>
+<div class="group-tree">
+  {#each flat as item (item.n.id)}
+    <div
+      class="tree-node"
+      class:selected={selectedId === item.n.id}
+      style="padding-left:{6 + item.depth * 4}px"
+      onclick={() => select(item.n)}
+      oncontextmenu={(e) => onContext(e, item.n)}
+    >
+      {#if item.n.children && item.n.children.length > 0}
+        <span class="expander" onclick={(e) => { e.stopPropagation(); toggle(item.n.id) }}>
+          {expanded[item.n.id] ? '▾' : '▸'}
+        </span>
+      {:else}
+        <span class="expander-placeholder"></span>
+      {/if}
+      <span class="icon"><KeePassIcon id={item.n.iconId} size={15} /></span>
+      <span class="name">{item.n.isRecycleBin ? T('recycleBin') : item.n.name}</span>
+      <span class="count">{item.n.allEntries}</span>
+    </div>
+  {/each}
 </div>
-
-{#if expanded && node.children && node.children.length > 0}
-  <div class="tree-children">
-    {#each node.children as child (child.id)}
-      <svelte:self node={child} {sessionId} {selectedId} depth={depth + 1} />
-    {/each}
-  </div>
-{/if}
-
-<style>
-  .expander {
-    width: 12px;
-    font-size: 9px;
-    color: var(--fg-dim);
-    text-align: center;
-    flex-shrink: 0;
-  }
-  .expander-placeholder {
-    width: 12px;
-    flex-shrink: 0;
-  }
-  .icon {
-    display: inline-flex;
-    flex-shrink: 0;
-  }
-  .name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-</style>

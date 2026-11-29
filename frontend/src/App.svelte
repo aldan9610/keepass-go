@@ -56,9 +56,8 @@
   }
 
   const view = $derived(
-    get(tabs).length > 0 && get(currentView) === 'welcome' ? 'database' : get(currentView),
+    $tabs.length > 0 && $currentView === 'welcome' ? 'database' : $currentView,
   )
-  const m = $derived(get(modal))
 </script>
 
 <svelte:window onkeydown={onKeydown} />
@@ -73,25 +72,25 @@
   {/if}
   <StatusBar />
 
-  {#if m.kind === 'settings'}
+  {#if $modal.kind === 'settings'}
     <SettingsDialog />
-  {:else if m.kind === 'entryEditor'}
+  {:else if $modal.kind === 'entryEditor'}
     <EntryEditor />
-  {:else if m.kind === 'groupEditor'}
+  {:else if $modal.kind === 'groupEditor'}
     <GroupEditor />
-  {:else if m.kind === 'newDatabase'}
+  {:else if $modal.kind === 'newDatabase'}
     <NewDatabaseWizard />
-  {:else if m.kind === 'unlock'}
+  {:else if $modal.kind === 'unlock'}
     <UnlockDialog />
-  {:else if m.kind === 'totpSetup' || m.kind === 'totpShow'}
-    <TotpDialog mode={m.kind} />
-  {:else if m.kind === 'generator'}
+  {:else if $modal.kind === 'totpSetup' || $modal.kind === 'totpShow'}
+    <TotpDialog mode={$modal.kind} />
+  {:else if $modal.kind === 'generator'}
     <GeneratorDialog />
-  {:else if m.kind === 'about'}
+  {:else if $modal.kind === 'about'}
     <AboutDialog />
-  {:else if m.kind === 'moveToGroup'}
+  {:else if $modal.kind === 'moveToGroup'}
     <MoveDialog />
-  {:else if m.kind === 'masterKey'}
+  {:else if $modal.kind === 'masterKey'}
     <MasterKeyDialog />
   {/if}
 

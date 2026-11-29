@@ -1,11 +1,11 @@
 <script lang="ts">
   import { get } from 'svelte/store'
-  import { t, tabs, activeTabId, statusMessage } from '../stores/app'
+  import { t, currentTabStore, statusMessage } from '../stores/app'
   import { changeLanguage, settings } from '../stores/app'
 
-  const T = $derived(get(t))
-  const tab = $derived(get(tabs).find((x) => x.info.id === get(activeTabId)) ?? null)
-  const lang = $derived(get(settings).language)
+  const T = $derived($t)
+  const tab = $derived($currentTabStore)
+  const lang = $derived($settings.language)
 
   async function toggleLang() {
     await changeLanguage(lang === 'en' ? 'es' : 'en')
@@ -18,7 +18,7 @@
     <span>{tab.info.version}</span>
     {#if tab.info.dirty}<span class="dirty">●</span>{/if}
   {:else}
-    <span>{get(statusMessage)}</span>
+    <span>{$statusMessage}</span>
   {/if}
   <span style="margin-left:auto"></span>
   <button class="lang-btn" onclick={toggleLang} title="Language / Idioma">

@@ -4,7 +4,7 @@
   import { currentTab } from '../lib/actions'
   import * as api from '../../wailsjs/go/main/App'
 
-  const T = $derived(get(t))
+  const T = $derived($t)
   const tab = $derived(currentTab())
 
   let password = $state('')

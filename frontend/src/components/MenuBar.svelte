@@ -5,7 +5,7 @@
 
   let openMenu = $state<string | null>(null)
 
-  const hasTabs = $derived(get(tabs).length > 0)
+  const hasTabs = $derived($tabs.length > 0)
 
   function toggleMenu(name: string) {
     openMenu = openMenu === name ? null : name
@@ -22,7 +22,7 @@
     }
   }
 
-  const T = $derived(get(t))
+  const T = $derived($t)
 </script>
 
 <div class="menubar" onmouseout={(e) => {

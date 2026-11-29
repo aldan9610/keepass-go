@@ -174,3 +174,9 @@ export async function changeLanguage(l: string) {
   lang.set(l)
   settings.update((s) => ({ ...s, language: l }))
 }
+
+// Derived store: the active tab, for use in $derived contexts and templates.
+export const currentTabStore = derived(
+  [tabs, activeTabId],
+  ([$tabs, $id]) => $tabs.find((x) => x.info.id === $id) ?? null,
+)

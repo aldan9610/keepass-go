@@ -4,8 +4,8 @@
   import { currentTab, afterMutation } from '../lib/actions'
   import * as api from '../../wailsjs/go/main/App'
 
-  const T = $derived(get(t))
-  const m = $derived(get(modal))
+  const T = $derived($t)
+  const m = $derived($modal)
   const tab = $derived(currentTab())
 
   let entryId = $state('')

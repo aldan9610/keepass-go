@@ -19,21 +19,24 @@
   import EntryTable from './EntryTable.svelte'
   import EntryPreview from './EntryPreview.svelte'
   import ContextMenu from './ContextMenu.svelte'
-  import { currentTab, afterMutation } from '../lib/actions'
+  import { afterMutation } from '../lib/actions'
+  import { currentTabStore } from '../stores/app'
   import * as api from '../../wailsjs/go/main/App'
 
-  const T = $derived(get(t))
-  const tab = $derived(currentTab())
-  const showGroups = $derived(get(settings).showGroupPanel)
-  const showPreview = $derived(get(settings).showPreviewPanel)
+  const T = $derived($t)
+  const tab = $derived($currentTabStore)
+  const showGroups = $derived($settings.showGroupPanel)
+  const showPreview = $derived($settings.showPreviewPanel)
 
   let searchBox = $state<HTMLInputElement | null>(null)
   let ctxMenu = $state<{ x: number; y: number; kind: 'entry' | 'group'; groupId?: string } | null>(null)
 
   // ---------- selection effects ----------
+  let loadedGroupId = $state<string>('')
+
   $effect(() => {
-    if (tab && !tab.searchMode) {
-      tab.selectedGroupId
+    if (tab && !tab.searchMode && tab.selectedGroupId !== loadedGroupId) {
+      loadedGroupId = tab.selectedGroupId
       refreshEntries(tab)
     }
   })

@@ -1,12 +1,14 @@
 <script lang="ts">
-	let { mode } = $props()
 
   import { onDestroy } from 'svelte'
   import { get } from 'svelte/store'
   import { modal, t, toast, copyText } from '../stores/app'
   import { currentTab, afterMutation } from '../lib/actions'
   import * as api from '../../wailsjs/go/main/App'
-  const m = $derived(get(modal))
+
+  let { mode } = $props()
+  const T = $derived($t)
+  const m = $derived($modal)
   const tab = $derived(currentTab())
 
   let entryId = $state('')
