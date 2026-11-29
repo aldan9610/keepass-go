@@ -1,4 +1,4 @@
-import { writable, derived } from 'svelte/store'
+import { writable, derived, get } from 'svelte/store'
 import type { DBInfo, EntryRow, GroupNode, Settings } from './types'
 import * as api from '../../wailsjs/go/main/App'
 
@@ -52,6 +52,7 @@ export interface ModalState {
     | 'about'
     | 'moveToGroup'
     | 'masterKey'
+    | 'databaseSettings'
   // payload for the modal (entry id, group id, ...)
   payload: Record<string, any>
 }
@@ -64,6 +65,7 @@ export const settings = writable<Settings>({
   lockOnIdle: false,
   lockIdleSeconds: 300,
   autoSaveOnExit: false,
+  autoSaveOnLock: false,
   showGroupPanel: true,
   showPreviewPanel: true,
   rememberLastFile: false,
@@ -71,6 +73,42 @@ export const settings = writable<Settings>({
   theme: 'auto',
   confirmDelete: true,
 })
+
+// ---------- theme (light / dark / auto) ----------
+
+export function applyThemeNow(theme: string) {
+  if (typeof document === 'undefined') return
+  const prefersDark =
+    typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches
+  const dark = theme === 'dark' || (theme === 'auto' && prefersDark)
+  document.documentElement.classList.toggle('theme-dark', dark)
+}
+
+function applyTheme(theme: string) {
+  applyThemeNow(theme)
+}
+
+settings.subscribe((s) => applyTheme(s.theme))
+
+// ---------- activity tracking for lock-on-idle ----------
+
+let idleTimer: ReturnType<typeof setTimeout> | null = null
+
+function bumpIdle() {
+  const s = get(settings)
+  if (!s.lockOnIdle || s.lockIdleSeconds <= 0) return
+  if (idleTimer) clearTimeout(idleTimer)
+  idleTimer = setTimeout(() => {
+    if (get(tabs).length > 0) {
+      window.dispatchEvent(new CustomEvent('keepass:lock'))
+    }
+  }, s.lockIdleSeconds * 1000)
+}
+
+if (typeof window !== 'undefined') {
+  const events = ['mousemove', 'mousedown', 'keydown', 'wheel', 'touchstart']
+  events.forEach((ev) => window.addEventListener(ev, bumpIdle, { passive: true }))
+}
 
 export const statusMessage = writable<string>('')
 

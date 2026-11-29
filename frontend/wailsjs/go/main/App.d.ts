@@ -9,7 +9,11 @@ export function AddAttachmentFromFile(arg1:string,arg2:string,arg3:string):Promi
 
 export function AddCustomIcon(arg1:string,arg2:string,arg3:string):Promise<Record<string, any>>;
 
+export function AddCustomIconFromFile(arg1:string,arg2:string):Promise<Record<string, any>>;
+
 export function AllTags(arg1:string):Promise<Array<string>>;
+
+export function CalibrateKdf(arg1:number,arg2:number,arg3:number):Promise<Record<string, any>>;
 
 export function ChangeDatabaseCredentials(arg1:string,arg2:string,arg3:string):Promise<Record<string, any>>;
 
@@ -20,6 +24,8 @@ export function ConfirmQuestion(arg1:string,arg2:string):Promise<boolean>;
 export function CopyToClipboard(arg1:string,arg2:number):Promise<Record<string, any>>;
 
 export function CreateDatabase(arg1:string,arg2:string,arg3:string,arg4:number,arg5:string,arg6:string):Promise<main.CreateDatabaseResult>;
+
+export function CreateDatabaseWithKdf(arg1:string,arg2:string,arg3:string,arg4:number,arg5:string,arg6:string,arg7:number,arg8:number,arg9:number):Promise<main.CreateDatabaseResult>;
 
 export function CreateEntry(arg1:string,arg2:string,arg3:db.EntryInput):Promise<Record<string, any>>;
 
@@ -32,6 +38,8 @@ export function DeleteAttachment(arg1:string,arg2:string,arg3:number):Promise<Re
 export function DeleteEntry(arg1:string,arg2:string,arg3:boolean):Promise<Record<string, any>>;
 
 export function DeleteGroup(arg1:string,arg2:string,arg3:boolean):Promise<Record<string, any>>;
+
+export function DeleteHistoryItem(arg1:string,arg2:string,arg3:number):Promise<Record<string, any>>;
 
 export function EmptyRecycleBin(arg1:string):Promise<Record<string, any>>;
 
@@ -49,6 +57,8 @@ export function GetEntryDetail(arg1:string,arg2:string):Promise<db.EntryDetail>;
 
 export function GetHistory(arg1:string,arg2:string):Promise<Array<db.HistoryItem>>;
 
+export function GetKdfInfo(arg1:string):Promise<Record<string, any>>;
+
 export function GetSettings():Promise<main.Settings>;
 
 export function GetTOTP(arg1:string,arg2:string):Promise<main.TotpResult>;
@@ -56,6 +66,8 @@ export function GetTOTP(arg1:string,arg2:string):Promise<main.TotpResult>;
 export function GetTree(arg1:string):Promise<db.GroupNode>;
 
 export function ListDatabases():Promise<Array<db.DBInfo>>;
+
+export function LockAll():Promise<Record<string, any>>;
 
 export function LockDatabase(arg1:string):Promise<Record<string, any>>;
 
@@ -67,9 +79,13 @@ export function OpenDatabase(arg1:string,arg2:string,arg3:string):Promise<main.O
 
 export function OpenFileDialog2(arg1:string,arg2:string):Promise<string>;
 
+export function Quit():Promise<Record<string, any>>;
+
 export function RemoveTOTP(arg1:string,arg2:string):Promise<Record<string, any>>;
 
 export function RestoreEntry(arg1:string,arg2:string):Promise<Record<string, any>>;
+
+export function RestoreHistoryItem(arg1:string,arg2:string,arg3:number):Promise<Record<string, any>>;
 
 export function SaveAttachmentAs(arg1:string,arg2:string,arg3:number,arg4:string):Promise<Record<string, any>>;
 
@@ -81,6 +97,8 @@ export function SaveFileDialog2(arg1:string,arg2:string,arg3:string):Promise<str
 
 export function Search(arg1:string,arg2:string,arg3:string):Promise<Array<db.EntryRow>>;
 
+export function SetKdfParams(arg1:string,arg2:number,arg3:number,arg4:number):Promise<Record<string, any>>;
+
 export function SetLanguage(arg1:string):Promise<Record<string, any>>;
 
 export function SetSettings(arg1:main.Settings):Promise<Record<string, any>>;
@@ -88,6 +106,8 @@ export function SetSettings(arg1:main.Settings):Promise<Record<string, any>>;
 export function SetTOTP(arg1:string,arg2:string,arg3:db.TotpConfig):Promise<Record<string, any>>;
 
 export function SortGroup(arg1:string,arg2:string,arg3:boolean):Promise<Record<string, any>>;
+
+export function UpdateDatabaseSettings(arg1:string,arg2:db.DatabaseSettingsInput):Promise<Record<string, any>>;
 
 export function UpdateEntry(arg1:string,arg2:string,arg3:db.EntryInput):Promise<Record<string, any>>;
 

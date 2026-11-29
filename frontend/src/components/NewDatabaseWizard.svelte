@@ -16,6 +16,30 @@
   let version = $state(41)
   let busy = $state(false)
 
+  // KDF calibration (transform-time slider, KeePassXC style)
+  let targetMs = $state(600)
+  let memoryMiB = $state(64)
+  let calibrating = $state(false)
+  let calibrated = $state<{ iterations: number; memoryKB: number; parallelism: number } | null>(null)
+
+  async function calibrate() {
+    calibrating = true
+    try {
+      const res = (await (api as any).CalibrateKdf(targetMs, memoryMiB, 2)) as any
+      if (res?.ok) {
+        calibrated = {
+          iterations: res.iterations,
+          memoryKB: res.memoryKB,
+          parallelism: res.parallelism,
+        }
+      } else {
+        toast(String(res?.error ?? 'error'), 'error')
+      }
+    } finally {
+      calibrating = false
+    }
+  }
+
   async function pickPath() {
     const p = await api.SaveFileDialog2(T('wizardTitle'), 'kdbx', 'NewDatabase.kdbx')
     if (p) path = p
@@ -41,7 +65,13 @@
     }
     busy = true
     try {
-      const res = await api.CreateDatabase(path, password, keyFile, version, name, description)
+      const useKdf = calibrated && version >= 40
+      const res = useKdf
+        ? await (api as any).CreateDatabaseWithKdf(
+            path, password, keyFile, version, name, description,
+            calibrated!.iterations, calibrated!.memoryKB, calibrated!.parallelism,
+          )
+        : await api.CreateDatabase(path, password, keyFile, version, name, description)
       if (res.ok) {
         addTab(res.info as any, res.tree as any)
         modal.set({ kind: null, payload: {} })
@@ -98,8 +128,32 @@
             <option value={40}>KDBX 4.0</option>
             <option value={31}>KDBX 3.1</option>
           </select>
+          {#if version >= 40}
+            <span class="form-label">{T('kdfTransformTime')}</span>
+            <div class="row">
+              <input type="range" min="100" max="2000" step="50" bind:value={targetMs} oninput={calibrate} />
+              <span class="dim" style="align-self:center; min-width:56px">{targetMs} ms</span>
+            </div>
+            <span class="form-label">{T('kdfMemory')}</span>
+            <div class="row">
+              <input type="number" min="1" max="2048" bind:value={memoryMiB} onchange={calibrate} />
+              <span class="dim" style="align-self:center">MiB</span>
+            </div>
+            {#if calibrating}
+              <p class="dim" style="grid-column:1/-1">{T('kdfCalibrating')}</p>
+            {:else if calibrated}
+              <p class="dim" style="grid-column:1/-1">
+                {T('kdfCalibrated')}: Argon2d · {calibrated.iterations} {T('kdfIterations').toLowerCase()} ·
+                {Math.round(calibrated.memoryKB / 1024)} MiB · {calibrated.parallelism}× {T('kdfParallelism').toLowerCase()}
+              </p>
+            {/if}
+          {/if}
         </div>
-        <p class="dim" style="margin-top:12px">{T('wizardDecryption')}</p>
+        {#if version < 40}
+          <p class="dim" style="margin-top:12px">{T('wizardDecryption')}</p>
+        {:else}
+          <p class="dim" style="margin-top:12px">{T('kdfCalibrateHint')}</p>
+        {/if}
       {:else}
         <div class="form-grid">
           <span class="form-label">{T('wizardName')}</span>

@@ -80,6 +80,7 @@ type Settings struct {
 	LockOnIdle       bool   `json:"lockOnIdle"`
 	LockIdleSeconds  int    `json:"lockIdleSeconds"`
 	AutoSaveOnExit   bool   `json:"autoSaveOnExit"`
+	AutoSaveOnLock   bool   `json:"autoSaveOnLock"` // also on lock databases / idle lock
 	ShowGroupPanel   bool   `json:"showGroupPanel"`
 	ShowPreviewPanel bool   `json:"showPreviewPanel"`
 	RememberLastFile bool   `json:"rememberLastFile"`

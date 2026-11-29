@@ -7,6 +7,8 @@ import (
 	"strings"
 	"time"
 
+	wruntime "github.com/wailsapp/wails/v2/pkg/runtime"
+
 	"keepass-go/internal/db"
 )
 
@@ -60,6 +62,43 @@ func (a *App) CreateDatabase(path, password, keyFile string, version int, name, 
 		Session: s.ID,
 		Info:    a.infoOf(s),
 		Tree:    s.Tree(),
+	}
+}
+
+// CreateDatabaseWithKdf creates a database with calibrated KDF parameters
+// (wizard transform-time slider).
+func (a *App) CreateDatabaseWithKdf(path, password, keyFile string, version int, name, description string, iterations float64, memoryKB float64, parallelism float64) CreateDatabaseResult {
+	s, err := a.manager.CreateWithKdf(path, password, keyFile, version, name, description,
+		uint64(iterations), uint64(memoryKB), uint32(parallelism))
+	if err != nil {
+		return CreateDatabaseResult{OK: false, Error: err.Error()}
+	}
+	return CreateDatabaseResult{
+		OK:      true,
+		Session: s.ID,
+		Info:    a.infoOf(s),
+		Tree:    s.Tree(),
+	}
+}
+
+// CalibrateKdf returns the Argon2 iteration count whose derivation time is
+// closest to targetMs on this machine.
+func (a *App) CalibrateKdf(targetMs float64, memoryMiB float64, parallelism float64) map[string]interface{} {
+	if targetMs < 50 || targetMs > 5000 {
+		return fail("target time must be between 50 and 5000 ms")
+	}
+	if memoryMiB < 1 || memoryMiB > 2048 {
+		return fail("memory must be between 1 and 2048 MiB")
+	}
+	if parallelism < 1 || parallelism > 8 {
+		return fail("parallelism must be between 1 and 8")
+	}
+	iters := db.CalibrateArgon2(int(targetMs), uint32(memoryMiB), uint32(parallelism))
+	return map[string]interface{}{
+		"ok":         true,
+		"iterations": iters,
+		"memoryKB":   uint64(memoryMiB) * 1024,
+		"parallelism": uint32(parallelism),
 	}
 }
 
@@ -135,7 +174,7 @@ func (a *App) infoOf(s *db.Session) *db.DBInfo {
 func (a *App) ChangeDatabaseCredentials(sessionID, password, keyFile string) map[string]interface{} {
 	s := a.manager.Get(sessionID)
 	if s == nil {
-		return map[string]interface{}{"ok": false, "error": a.t("unknownDatabase")}
+		return fail(a.t("unknownDatabase"))
 	}
 	if err := s.ChangeCredentials(password, keyFile); err != nil {
 		return map[string]interface{}{"ok": false, "error": err.Error()}
@@ -143,19 +182,143 @@ func (a *App) ChangeDatabaseCredentials(sessionID, password, keyFile string) map
 	return map[string]interface{}{"ok": true}
 }
 
-// LockDatabase clears the in-memory session keys by closing the session.
-// (Full lock-screen with re-authentication is handled at the UI level.)
+// UpdateDatabaseSettings applies database metadata (name, description,
+// recycle bin, history limits) — the Database Settings dialog.
+func (a *App) UpdateDatabaseSettings(sessionID string, in db.DatabaseSettingsInput) map[string]interface{} {
+	s := a.manager.Get(sessionID)
+	if s == nil {
+		return fail(a.t("unknownDatabase"))
+	}
+	if err := s.UpdateDatabaseSettings(in); err != nil {
+		return map[string]interface{}{"ok": false, "error": err.Error()}
+	}
+	return map[string]interface{}{"ok": true, "info": a.infoOf(s)}
+}
+
+// GetKdfInfo returns the KDF parameters of an open session.
+func (a *App) GetKdfInfo(sessionID string) map[string]interface{} {
+	s := a.manager.Get(sessionID)
+	if s == nil {
+		return fail(a.t("unknownDatabase"))
+	}
+	info := s.GetKdfInfo()
+	return map[string]interface{}{
+		"ok": true, "algorithm": info.Algorithm,
+		"iterations": info.Iterations, "memoryKB": info.MemoryKB,
+		"parallelism": info.Parallelism,
+	}
+}
+
+// SetKdfParams updates the KDF parameters of an open session.
+func (a *App) SetKdfParams(sessionID string, iterations float64, memoryKB float64, parallelism float64) map[string]interface{} {
+	s := a.manager.Get(sessionID)
+	if s == nil {
+		return fail(a.t("unknownDatabase"))
+	}
+	if err := s.SetKdf(uint64(iterations), uint64(memoryKB), uint32(parallelism)); err != nil {
+		return map[string]interface{}{"ok": false, "error": err.Error()}
+	}
+	return map[string]interface{}{"ok": true}
+}
+
+// RestoreHistoryItem restores an old snapshot of an entry (flat index).
+func (a *App) RestoreHistoryItem(sessionID, entryID string, index int) map[string]interface{} {
+	s := a.manager.Get(sessionID)
+	if s == nil {
+		return fail(a.t("unknownDatabase"))
+	}
+	if err := s.RestoreHistoryItem(entryID, index); err != nil {
+		return map[string]interface{}{"ok": false, "error": err.Error()}
+	}
+	return map[string]interface{}{"ok": true}
+}
+
+// DeleteHistoryItem removes one snapshot from an entry's history.
+func (a *App) DeleteHistoryItem(sessionID, entryID string, index int) map[string]interface{} {
+	s := a.manager.Get(sessionID)
+	if s == nil {
+		return fail(a.t("unknownDatabase"))
+	}
+	if err := s.DeleteHistoryItem(entryID, index); err != nil {
+		return map[string]interface{}{"ok": false, "error": err.Error()}
+	}
+	return map[string]interface{}{"ok": true}
+}
+
+// LockDatabase closes the session, dropping the master key and decrypted
+// content from memory. The path is returned so the UI can offer re-unlock;
+// the password is never sent back to the frontend.
 func (a *App) LockDatabase(sessionID string) map[string]interface{} {
 	s := a.manager.Get(sessionID)
 	if s == nil {
 		return map[string]interface{}{"ok": false, "error": a.t("unknownDatabase")}
 	}
-	// Keep the path; drop the decrypted content from memory.
-	path, pw, kf, dirty := s.Path, s.Password, s.KeyFile, s.Dirty
+	path, dirty := s.Path, s.Dirty
 	_ = a.manager.Close(sessionID)
 	return map[string]interface{}{
-		"ok": true, "path": path, "password": pw, "keyFile": kf, "dirty": dirty,
+		"ok": true, "path": path, "dirty": dirty,
 	}
+}
+
+// LockAll closes every open session (Lock databases / Ctrl+L, idle timeout).
+// Returns the list of locked paths, with a "dirty" flag per path, so the UI
+// can offer re-unlock. Unsaved changes stay on disk only if autoSave ran.
+func (a *App) LockAll() map[string]interface{} {
+	if a.settings.AutoSaveOnExit || a.settings.AutoSaveOnLock {
+		a.saveAllDirty()
+	}
+	type locked struct {
+		Path  string `json:"path"`
+		Dirty bool   `json:"dirty"`
+	}
+	var out []locked
+	for _, id := range a.manager.List() {
+		s := a.manager.Get(id)
+		if s == nil {
+			continue
+		}
+		out = append(out, locked{Path: s.Path, Dirty: s.Dirty})
+		_ = a.manager.Close(id)
+	}
+	return map[string]interface{}{"ok": true, "locked": out}
+}
+
+// Quit terminates the application (menu Quit / Ctrl+Q). Auto-save and
+// last-file bookkeeping happen here so they also apply to a window close.
+func (a *App) Quit() map[string]interface{} {
+	if a.settings.AutoSaveOnExit {
+		a.saveAllDirty()
+	}
+	a.rememberLastFile()
+	if a.ctx != nil {
+		wruntime.Quit(a.ctx)
+	}
+	return map[string]interface{}{"ok": true}
+}
+
+func (a *App) saveAllDirty() {
+	for _, id := range a.manager.List() {
+		s := a.manager.Get(id)
+		if s != nil && s.Dirty {
+			if err := s.Save(); err == nil {
+				s.Dirty = false
+			}
+		}
+	}
+}
+
+// rememberLastFile stores the active database path (or none) for
+// "reopen last database on start".
+func (a *App) rememberLastFile() {
+	ids := a.manager.List()
+	if a.settings.RememberLastFile && len(ids) > 0 {
+		if s := a.manager.Get(ids[len(ids)-1]); s != nil {
+			a.settings.LastFile = s.Path
+		}
+	} else if !a.settings.RememberLastFile {
+		a.settings.LastFile = ""
+	}
+	a.saveSettings()
 }
 
 // ---------- groups ----------
@@ -500,6 +663,26 @@ func (a *App) AddCustomIcon(sessionID, name, dataB64 string) map[string]interfac
 		return fail(err.Error())
 	}
 	return map[string]interface{}{"ok": true, "uuid": u}
+}
+
+// AddCustomIconFromFile reads an image file and adds it as custom icon.
+func (a *App) AddCustomIconFromFile(sessionID, path string) map[string]interface{} {
+	s := a.manager.Get(sessionID)
+	if s == nil {
+		return fail(a.t("unknownDatabase"))
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return fail(err.Error())
+	}
+	if len(data) > 512*1024 {
+		return fail("icon file too large (max 512 KiB)")
+	}
+	u, err := s.AddCustomIcon(data, filepath.Base(path))
+	if err != nil {
+		return fail(err.Error())
+	}
+	return map[string]interface{}{"ok": true, "uuid": u, "name": filepath.Base(path)}
 }
 
 // ---------- password generator ----------

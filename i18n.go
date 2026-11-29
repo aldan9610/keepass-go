@@ -286,6 +286,41 @@ var en = map[string]string{
 	"attachmentsCount":      "Attachments",
 	"copyOk":                "Copied to clipboard",
 	"lockNow":               "Locked",
+	"databasesLocked":       "Databases locked — master keys wiped from memory",
+
+	// database settings dialog
+	"dbSettingsTitle":       "Database Settings",
+	"dbRecycleBin":          "Recycle bin",
+	"dbRecycleBinEnabled":   "Enable recycle bin (move deleted items to a 'Recycle Bin' group)",
+	"dbHistoryMaxItems":     "History: max items per entry",
+	"dbHistoryMaxSize":      "History: max total size (bytes)",
+
+	// KDF calibration
+	"kdfAlgorithm":       "Algorithm",
+	"kdfIterations":      "Iterations",
+	"kdfRounds":          "Rounds",
+	"kdfMemory":          "Memory",
+	"kdfParallelism":     "Parallelism",
+	"kdfTransformTime":   "Transform time",
+	"kdfCalibrate":       "Benchmark",
+	"kdfCalibrating":     "Benchmarking this machine…",
+	"kdfCalibrated":      "Calibrated",
+	"kdfCalibrateHint":   "Higher transform times slow down brute-force attacks but make unlocking slower. 600 ms is a good desktop default.",
+	"kdfUnavailable":     "KDF parameters are unavailable for this database version.",
+
+	// custom icons
+	"fUploadIcon":     "Add custom icon…",
+	"fUploadIconHint": "PNG / JPG, max 512 KiB",
+	"fUploadIconOk":   "Custom icon added",
+
+	// entry history
+	"fHistoryRestore":  "Restore",
+	"fHistoryDelete":   "Delete",
+	"fHistoryRestored": "Entry restored from history",
+
+	// settings dialog additions
+	"setAutoSaveOnLock":    "Automatically save on lock",
+	"setRememberLastFile":  "Reopen last database on start",
 }
 
 var es = map[string]string{
@@ -538,6 +573,41 @@ var es = map[string]string{
 	"attachmentsCount":      "Adjuntos",
 	"copyOk":                "Copiado al portapapeles",
 	"lockNow":               "Bloqueado",
+	"databasesLocked":       "Bases de datos bloqueadas: claves maestras eliminadas de memoria",
+
+	// diálogo de ajustes de la base de datos
+	"dbSettingsTitle":       "Ajustes de la base de datos",
+	"dbRecycleBin":          "Papelera",
+	"dbRecycleBinEnabled":   "Activar papelera (mover lo eliminado a un grupo «Papelera»)",
+	"dbHistoryMaxItems":     "Historial: máximo de instantáneas por entrada",
+	"dbHistoryMaxSize":      "Historial: tamaño máximo total (bytes)",
+
+	// calibración KDF
+	"kdfAlgorithm":       "Algoritmo",
+	"kdfIterations":      "Iteraciones",
+	"kdfRounds":          "Rondas",
+	"kdfMemory":          "Memoria",
+	"kdfParallelism":     "Paralelismo",
+	"kdfTransformTime":   "Tiempo de transformación",
+	"kdfCalibrate":       "Medir",
+	"kdfCalibrating":     "Midiendo esta máquina…",
+	"kdfCalibrated":      "Calibrado",
+	"kdfCalibrateHint":   "Un tiempo mayor frena los ataques de fuerza bruta pero hace el desbloqueo más lento. 600 ms es un buen valor de escritorio.",
+	"kdfUnavailable":     "Los parámetros KDF no están disponibles para esta versión de base de datos.",
+
+	// iconos personalizados
+	"fUploadIcon":     "Añadir icono personalizado…",
+	"fUploadIconHint": "PNG / JPG, máx. 512 KiB",
+	"fUploadIconOk":   "Icono personalizado añadido",
+
+	// historial de entradas
+	"fHistoryRestore":  "Restaurar",
+	"fHistoryDelete":   "Eliminar",
+	"fHistoryRestored": "Entrada restaurada del historial",
+
+	// adiciones al diálogo de ajustes
+	"setAutoSaveOnLock":    "Guardar automáticamente al bloquear",
+	"setRememberLastFile":  "Reabrir la última base de datos al arrancar",
 }
 
 // ensure both maps stay in sync (checked at init in debug builds via tests)

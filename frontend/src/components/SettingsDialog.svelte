@@ -1,6 +1,6 @@
 <script lang="ts">
   import { get } from 'svelte/store'
-  import { modal, t, settings, toast, tabs } from '../stores/app'
+  import { modal, t, settings, toast, tabs, lang, applyThemeNow } from '../stores/app'
   import * as api from '../../wailsjs/go/main/App'
   import type { Settings } from '../lib/types'
 
@@ -19,6 +19,9 @@
       const res = await api.SetSettings(form)
       if (res.ok) {
         settings.set(form)
+        // apply language + theme immediately (same path as changeLanguage)
+        lang.set(form.language)
+        applyThemeNow(form.theme)
         toast(T('ok'))
         modal.set({ kind: null, payload: {} })
       } else toast(String(res.error), 'error')
@@ -60,6 +63,16 @@
           <div class="check-row">
             <input type="checkbox" id="as" bind:checked={form.autoSaveOnExit} />
             <label for="as">{T('setAutoSave')}</label>
+          </div>
+          <span class="form-label">{T('setAutoSaveOnLock')}</span>
+          <div class="check-row">
+            <input type="checkbox" id="asl" bind:checked={form.autoSaveOnLock} />
+            <label for="asl">{T('setAutoSaveOnLock')}</label>
+          </div>
+          <span class="form-label">{T('setRememberLastFile')}</span>
+          <div class="check-row">
+            <input type="checkbox" id="rlf" bind:checked={form.rememberLastFile} />
+            <label for="rlf">{T('setRememberLastFile')}</label>
           </div>
           <span class="form-label">{T('setConfirmDelete')}</span>
           <div class="check-row">

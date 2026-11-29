@@ -81,12 +81,13 @@ type AutoTypeAssoc struct {
 
 // HistoryItem is one history snapshot shown in the History tab.
 type HistoryItem struct {
-	Title     string `json:"title"`
-	Username  string `json:"username"`
-	Password  string `json:"password"`
-	URL       string `json:"url"`
-	Notes     string `json:"notes"`
-	Modified  string `json:"modified"`
+	Index    int    `json:"index"`
+	Title    string `json:"title"`
+	Username string `json:"username"`
+	Password string `json:"password"`
+	URL      string `json:"url"`
+	Notes    string `json:"notes"`
+	Modified string `json:"modified"`
 }
 
 // CustomIcon carries a base64 PNG for custom icons.

@@ -198,6 +198,15 @@
       const { closeTab } = await import('../lib/actions')
       if (tab) closeTab(tab.info.id)
     },
+    'keepass:lock': async () => {
+      const { lockAll } = await import('../lib/actions')
+      lockAll()
+    },
+    'keepass:quit': async () => {
+      const { quitApp } = await import('../lib/actions')
+      quitApp()
+    },
+    'keepass:databaseSettings': () => modal.set({ kind: 'databaseSettings', payload: {} }),
   }
 
   function currentSelected() {
@@ -227,7 +236,7 @@
     'keepass:copyURL', 'keepass:totpShow', 'keepass:totpSetup', 'keepass:moveToGroup',
     'keepass:emptyBin', 'keepass:sortAZ', 'keepass:sortZA', 'keepass:deleteEntry',
     'keepass:deleteGroup', 'keepass:duplicateEntry', 'keepass:save', 'keepass:saveAs',
-    'keepass:close',
+    'keepass:close', 'keepass:lock', 'keepass:quit', 'keepass:databaseSettings',
   ]
 
   onMount(() => {

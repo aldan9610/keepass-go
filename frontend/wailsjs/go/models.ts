@@ -72,6 +72,26 @@ export namespace db {
 	        this.recycleBinEnabled = source["recycleBinEnabled"];
 	    }
 	}
+	export class DatabaseSettingsInput {
+	    name: string;
+	    description: string;
+	    recycleBinEnabled: boolean;
+	    historyMaxItems: number;
+	    historyMaxSize: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new DatabaseSettingsInput(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.name = source["name"];
+	        this.description = source["description"];
+	        this.recycleBinEnabled = source["recycleBinEnabled"];
+	        this.historyMaxItems = source["historyMaxItems"];
+	        this.historyMaxSize = source["historyMaxSize"];
+	    }
+	}
 	export class EntryAttribute {
 	    key: string;
 	    value: string;
@@ -425,6 +445,7 @@ export namespace db {
 		}
 	}
 	export class HistoryItem {
+	    index: number;
 	    title: string;
 	    username: string;
 	    password: string;
@@ -438,6 +459,7 @@ export namespace db {
 	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.index = source["index"];
 	        this.title = source["title"];
 	        this.username = source["username"];
 	        this.password = source["password"];
@@ -574,6 +596,7 @@ export namespace main {
 	    lockOnIdle: boolean;
 	    lockIdleSeconds: number;
 	    autoSaveOnExit: boolean;
+	    autoSaveOnLock: boolean;
 	    showGroupPanel: boolean;
 	    showPreviewPanel: boolean;
 	    rememberLastFile: boolean;
@@ -593,6 +616,7 @@ export namespace main {
 	        this.lockOnIdle = source["lockOnIdle"];
 	        this.lockIdleSeconds = source["lockIdleSeconds"];
 	        this.autoSaveOnExit = source["autoSaveOnExit"];
+	        this.autoSaveOnLock = source["autoSaveOnLock"];
 	        this.showGroupPanel = source["showGroupPanel"];
 	        this.showPreviewPanel = source["showPreviewPanel"];
 	        this.rememberLastFile = source["rememberLastFile"];

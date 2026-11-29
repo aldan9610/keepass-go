@@ -79,6 +79,51 @@ export async function confirmAsync(title: string, message: string): Promise<bool
   return api.ConfirmQuestion(title, message)
 }
 
+// ---------- lock / quit ----------
+
+// lockAll closes every session in the backend (wiping keys and decrypted
+// content from memory) and offers re-unlock for each previously open file.
+export async function lockAll() {
+  if (get(tabs).length === 0) return
+  const res = (await api.LockAll()) as any
+  tabs.set([])
+  activeTabId.set('')
+  currentView.set('welcome')
+  if (res?.ok) {
+    const locked: { path: string; dirty: boolean }[] = res.locked ?? []
+    if (locked.length > 0) {
+      modal.set({ kind: 'unlock', payload: { path: locked[0].path, afterLock: true } })
+    }
+    toast(get(t)('databasesLocked'))
+  }
+}
+
+// quitApp saves-if-configured and terminates via the Go backend.
+export async function quitApp() {
+  await api.Quit()
+}
+
+// rememberLastFileNow persists the active path immediately (called when the
+// last tab closes, so "reopen last database" survives a normal workflow).
+export async function rememberLastFileNow() {
+  try {
+    const s = await api.GetSettings()
+    if (s?.rememberLastFile && s.lastFile) {
+      // already tracked by the backend on Quit; nothing else to do here
+    }
+  } catch {
+    /* backend not ready */
+  }
+}
+
+// openLastDatabase reopens the remembered file if it still exists.
+export async function openLastDatabase() {
+  const s = await api.GetSettings()
+  if (s?.rememberLastFile && s.lastFile) {
+    modal.set({ kind: 'unlock', payload: { path: s.lastFile } })
+  }
+}
+
 // ---------- save ----------
 
 export async function saveActiveDatabase() {

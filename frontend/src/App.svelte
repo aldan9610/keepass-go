@@ -12,11 +12,12 @@
   import AboutDialog from './components/AboutDialog.svelte'
   import MoveDialog from './components/MoveDialog.svelte'
   import MasterKeyDialog from './components/MasterKeyDialog.svelte'
+  import DatabaseSettingsDialog from './components/DatabaseSettingsDialog.svelte'
   import MenuBar from './components/MenuBar.svelte'
   import Toolbar from './components/Toolbar.svelte'
   import StatusBar from './components/StatusBar.svelte'
   import Toaster from './components/Toaster.svelte'
-  import { currentView, modal, loadSettings, tabs } from './stores/app'
+  import { currentView, modal, loadSettings, tabs, settings } from './stores/app'
   import { get } from 'svelte/store'
 
   let ready = $state(false)
@@ -24,6 +25,15 @@
   onMount(async () => {
     await loadSettings()
     ready = true
+    // quit must work from the welcome screen too (no DatabaseView mounted)
+    const onQuit = () => import('./lib/actions').then((m) => m.quitApp())
+    window.addEventListener('keepass:quit', onQuit)
+    // reopen the last database if the user asked for it
+    const s = get(settings)
+    if (s.rememberLastFile && s.lastFile) {
+      modal.set({ kind: 'unlock', payload: { path: s.lastFile } })
+    }
+    return () => window.removeEventListener('keepass:quit', onQuit)
   })
 
   // keyboard shortcuts (global, KeePassXC style)
@@ -48,6 +58,9 @@
       e.preventDefault()
     } else if (mod && e.key === 'l' && hasTabs) {
       window.dispatchEvent(new CustomEvent('keepass:lock'))
+      e.preventDefault()
+    } else if (mod && e.key.toLowerCase() === 'q') {
+      window.dispatchEvent(new CustomEvent('keepass:quit'))
       e.preventDefault()
     } else if (e.key === 'F1') {
       modal.set({ kind: 'about', payload: {} })
@@ -92,6 +105,8 @@
     <MoveDialog />
   {:else if $modal.kind === 'masterKey'}
     <MasterKeyDialog />
+  {:else if $modal.kind === 'databaseSettings'}
+    <DatabaseSettingsDialog />
   {/if}
 
   <Toaster />

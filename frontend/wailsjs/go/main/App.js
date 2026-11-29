@@ -14,8 +14,16 @@ export function AddCustomIcon(arg1, arg2, arg3) {
   return window['go']['main']['App']['AddCustomIcon'](arg1, arg2, arg3);
 }
 
+export function AddCustomIconFromFile(arg1, arg2) {
+  return window['go']['main']['App']['AddCustomIconFromFile'](arg1, arg2);
+}
+
 export function AllTags(arg1) {
   return window['go']['main']['App']['AllTags'](arg1);
+}
+
+export function CalibrateKdf(arg1, arg2, arg3) {
+  return window['go']['main']['App']['CalibrateKdf'](arg1, arg2, arg3);
 }
 
 export function ChangeDatabaseCredentials(arg1, arg2, arg3) {
@@ -36,6 +44,10 @@ export function CopyToClipboard(arg1, arg2) {
 
 export function CreateDatabase(arg1, arg2, arg3, arg4, arg5, arg6) {
   return window['go']['main']['App']['CreateDatabase'](arg1, arg2, arg3, arg4, arg5, arg6);
+}
+
+export function CreateDatabaseWithKdf(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9) {
+  return window['go']['main']['App']['CreateDatabaseWithKdf'](arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9);
 }
 
 export function CreateEntry(arg1, arg2, arg3) {
@@ -60,6 +72,10 @@ export function DeleteEntry(arg1, arg2, arg3) {
 
 export function DeleteGroup(arg1, arg2, arg3) {
   return window['go']['main']['App']['DeleteGroup'](arg1, arg2, arg3);
+}
+
+export function DeleteHistoryItem(arg1, arg2, arg3) {
+  return window['go']['main']['App']['DeleteHistoryItem'](arg1, arg2, arg3);
 }
 
 export function EmptyRecycleBin(arg1) {
@@ -94,6 +110,10 @@ export function GetHistory(arg1, arg2) {
   return window['go']['main']['App']['GetHistory'](arg1, arg2);
 }
 
+export function GetKdfInfo(arg1) {
+  return window['go']['main']['App']['GetKdfInfo'](arg1);
+}
+
 export function GetSettings() {
   return window['go']['main']['App']['GetSettings']();
 }
@@ -108,6 +128,10 @@ export function GetTree(arg1) {
 
 export function ListDatabases() {
   return window['go']['main']['App']['ListDatabases']();
+}
+
+export function LockAll() {
+  return window['go']['main']['App']['LockAll']();
 }
 
 export function LockDatabase(arg1) {
@@ -130,12 +154,20 @@ export function OpenFileDialog2(arg1, arg2) {
   return window['go']['main']['App']['OpenFileDialog2'](arg1, arg2);
 }
 
+export function Quit() {
+  return window['go']['main']['App']['Quit']();
+}
+
 export function RemoveTOTP(arg1, arg2) {
   return window['go']['main']['App']['RemoveTOTP'](arg1, arg2);
 }
 
 export function RestoreEntry(arg1, arg2) {
   return window['go']['main']['App']['RestoreEntry'](arg1, arg2);
+}
+
+export function RestoreHistoryItem(arg1, arg2, arg3) {
+  return window['go']['main']['App']['RestoreHistoryItem'](arg1, arg2, arg3);
 }
 
 export function SaveAttachmentAs(arg1, arg2, arg3, arg4) {
@@ -158,6 +190,10 @@ export function Search(arg1, arg2, arg3) {
   return window['go']['main']['App']['Search'](arg1, arg2, arg3);
 }
 
+export function SetKdfParams(arg1, arg2, arg3, arg4) {
+  return window['go']['main']['App']['SetKdfParams'](arg1, arg2, arg3, arg4);
+}
+
 export function SetLanguage(arg1) {
   return window['go']['main']['App']['SetLanguage'](arg1);
 }
@@ -172,6 +208,10 @@ export function SetTOTP(arg1, arg2, arg3) {
 
 export function SortGroup(arg1, arg2, arg3) {
   return window['go']['main']['App']['SortGroup'](arg1, arg2, arg3);
+}
+
+export function UpdateDatabaseSettings(arg1, arg2) {
+  return window['go']['main']['App']['UpdateDatabaseSettings'](arg1, arg2);
 }
 
 export function UpdateEntry(arg1, arg2, arg3) {

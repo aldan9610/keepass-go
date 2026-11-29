@@ -107,10 +107,11 @@ func (s *Session) History(entryID string) ([]HistoryItem, error) {
 		return nil, err
 	}
 	var out []HistoryItem
-	for _, h := range e.Histories {
-		for i := range h.Entries {
-			he := &h.Entries[i]
+	for hi := range e.Histories {
+		for i := range e.Histories[hi].Entries {
+			he := &e.Histories[hi].Entries[i]
 			out = append(out, HistoryItem{
+				Index:    len(out),
 				Title:    he.GetTitle(),
 				Username: he.GetContent("UserName"),
 				Password: he.GetPassword(),
@@ -121,6 +122,86 @@ func (s *Session) History(entryID string) ([]HistoryItem, error) {
 		}
 	}
 	return out, nil
+}
+
+// RestoreHistoryItem replaces the entry with an old snapshot, pushing the
+// current state to history first (KeePassXC "restore to this version").
+func (s *Session) RestoreHistoryItem(entryID string, index int) error {
+	e, _, err := s.findEntry(entryID)
+	if err != nil {
+		return err
+	}
+	snap, err := s.historySnapshot(e, index)
+	if err != nil {
+		return err
+	}
+	s.pushHistory(e)
+	// The snapshot carries no nested history; keep the live entry's
+	// (just-updated) history and identity when swapping in the old values.
+	hist, uuid := e.Histories, e.UUID
+	*e = snap
+	e.Histories = hist
+	e.UUID = uuid
+	touchModified(e)
+	s.markDirty()
+	return nil
+}
+
+// DeleteHistoryItem removes one snapshot from the entry's history.
+func (s *Session) DeleteHistoryItem(entryID string, index int) error {
+	e, _, err := s.findEntry(entryID)
+	if err != nil {
+		return err
+	}
+	if index < 0 || index >= s.historyCount(e) {
+		return fmt.Errorf("history index out of range: %d", index)
+	}
+	// Snapshots are flattened in History(); locate (historyIdx, entryIdx).
+	n := 0
+	for hi := range e.Histories {
+		for ei := range e.Histories[hi].Entries {
+			if n == index {
+				h := &e.Histories[hi]
+				h.Entries = append(h.Entries[:ei], h.Entries[ei+1:]...)
+				if len(h.Entries) == 0 {
+					e.Histories = append(e.Histories[:hi], e.Histories[hi+1:]...)
+				}
+				s.markDirty()
+				return nil
+			}
+			n++
+		}
+	}
+	return fmt.Errorf("history index not found: %d", index)
+}
+
+func (s *Session) historyCount(e *g.Entry) int {
+	n := 0
+	for hi := range e.Histories {
+		n += len(e.Histories[hi].Entries)
+	}
+	return n
+}
+
+// historySnapshot returns a deep copy of the snapshot at flat index.
+func (s *Session) historySnapshot(e *g.Entry, index int) (g.Entry, error) {
+	if index < 0 || index >= s.historyCount(e) {
+		return g.Entry{}, fmt.Errorf("history index out of range: %d", index)
+	}
+	n := 0
+	for hi := range e.Histories {
+		for i := range e.Histories[hi].Entries {
+			if n == index {
+				clone := e.Histories[hi].Entries[i].Clone()
+				// The snapshot keeps the live entry's UUID/UUIDs of history;
+				// restoring must keep the current UUID and parent references.
+				clone.UUID = e.UUID
+				return clone, nil
+			}
+			n++
+		}
+	}
+	return g.Entry{}, fmt.Errorf("history index not found: %d", index)
 }
 
 func (s *Session) groupPath(grp *g.Group) string {

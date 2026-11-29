@@ -26,6 +26,27 @@
   --font-mono: 'Cascadia Mono', 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
 }
 
+/* ---------- dark theme (KDE Breeze dark, like KeePassXC dark) ---------- */
+
+html.theme-dark {
+  --bg-window: #0d0f11;
+  --bg-base: #131517;
+  --bg-alt: #1b1e20;
+  --bg-toolbar: #16181a;
+  --bg-hover: #2a2e32;
+  --bg-selected: #3daee9;
+  --fg-selected: #ffffff;
+  --fg-text: #eff0f1;
+  --fg-dim: #a0a3a7;
+  --border: #31363b;
+  --border-strong: #454c52;
+  --accent: #3daee9;
+  --danger: #ed4b5a;
+  --warning: #f2c744;
+  --ok: #3dd68c;
+  --shadow: rgba(0, 0, 0, 0.6);
+}
+
 * {
   box-sizing: border-box;
 }

@@ -196,6 +196,43 @@
     customIcons = ((await api.GetCustomIcons(tab.info.id)) ?? []) as CustomIcon[]
   }
 
+  // upload a custom icon from a local image file (Go reads it by path)
+  async function uploadIcon() {
+    if (!tab) return
+    const path = await api.OpenFileDialog2(T('fUploadIcon'), 'image')
+    if (!path) return
+    const res = (await (api as any).AddCustomIconFromFile(tab.info.id, path)) as any
+    if (res?.ok) {
+      form.customIconUuid = res.uuid
+      await loadCustomIcons()
+      toast(T('fUploadIconOk'))
+    } else {
+      toast(String(res?.error ?? 'error'), 'error')
+    }
+  }
+
+  // ---------- history ----------
+  async function restoreHistoryItem(h: any) {
+    if (!tab || !entryId) return
+    const res = (await (api as any).RestoreHistoryItem(tab.info.id, entryId, h.index)) as any
+    if (res?.ok) {
+      await load()
+      toast(T('fHistoryRestored'))
+    } else {
+      toast(String(res?.error ?? 'error'), 'error')
+    }
+  }
+
+  async function deleteHistoryItem(h: any) {
+    if (!tab || !entryId) return
+    const res = (await (api as any).DeleteHistoryItem(tab.info.id, entryId, h.index)) as any
+    if (res?.ok) {
+      await load()
+    } else {
+      toast(String(res?.error ?? 'error'), 'error')
+    }
+  }
+
   $effect(() => {
     if (activeTab === 'icon') loadCustomIcons()
   })
@@ -297,6 +334,10 @@
             </button>
           {/each}
         </div>
+        <div style="margin-top:10px; display:flex; align-items:center; gap:8px">
+          <button class="btn" onclick={uploadIcon}>+ {T('fUploadIcon')}</button>
+          <span class="dim">{T('fUploadIconHint')}</span>
+        </div>
         {#if customIcons.length > 0}
           <p class="dim" style="margin-top:10px">{T('fIcon')} (custom):</p>
           <div class="icon-grid">
@@ -335,13 +376,17 @@
           <table class="entry-table" style="width:100%">
             <thead>
               <tr>
-                <th>{T('colTitle')}</th><th>{T('colUsername')}</th><th>{T('colURL')}</th><th>{T('colModified')}</th>
+                <th>{T('colTitle')}</th><th>{T('colUsername')}</th><th>{T('colURL')}</th><th>{T('colModified')}</th><th style="width:130px"></th>
               </tr>
             </thead>
             <tbody>
-              {#each history as h}
+              {#each history as h (h.index)}
                 <tr>
                   <td>{h.title}</td><td>{h.username}</td><td>{h.url}</td><td>{h.modified?.slice(0, 10)}</td>
+                  <td>
+                    <button class="btn" onclick={() => restoreHistoryItem(h)}>{T('fHistoryRestore')}</button>
+                    <button class="btn" onclick={() => deleteHistoryItem(h)}>{T('fHistoryDelete')}</button>
+                  </td>
                 </tr>
               {/each}
             </tbody>

@@ -52,6 +52,13 @@
         <div class="menu-item" class:disabled={!hasTabs} onclick={hasTabs ? item(() => modal.set({ kind: 'masterKey', payload: {} })) : undefined}>
           <span>{T('menuChangeMasterKey')}</span>
         </div>
+        <div class="menu-item" class:disabled={!hasTabs} onclick={hasTabs ? item(() => window.dispatchEvent(new CustomEvent('keepass:databaseSettings'))) : undefined}>
+          <span>{T('menuDatabaseSettings')}</span>
+        </div>
+        <div class="menu-sep"></div>
+        <div class="menu-item" class:disabled={!hasTabs} onclick={hasTabs ? item(() => window.dispatchEvent(new CustomEvent('keepass:lock'))) : undefined}>
+          <span>{T('lockDatabases')}</span><span class="shortcut">Ctrl+L</span>
+        </div>
         <div class="menu-sep"></div>
         <div class="menu-item" onclick={item(() => window.dispatchEvent(new CustomEvent('keepass:quit')))}>
           <span>{T('menuQuit')}</span><span class="shortcut">Ctrl+Q</span>

@@ -58,7 +58,7 @@ export function GetEntryDetail(_s, id) {
   if (!e) return Promise.resolve(null)
   return Promise.resolve({ ...structuredClone(e), attributes: [{ key: 'API Key', value: 'sk-123', protected: true }], attachments: [{ id: 1, name: 'backup-codes.txt', size: 128 }], autoTypeAssociations: [], historyCount: 2, overrideUrl: '', excludeFromReports: false })
 }
-export function GetHistory() { return Promise.resolve([{ title: 'GitHub', username: 'octo', password: 'old', url: '', notes: '', modified: '2026-05-01T10:00:00Z' }]) }
+export function GetHistory() { return Promise.resolve([{ index: 0, title: 'GitHub', username: 'octo', password: 'old', url: '', notes: '', modified: '2026-05-01T10:00:00Z' }, { index: 1, title: 'GitHub', username: 'octocat', password: 'Xk9#mP2$vLq8', url: 'https://github.com', notes: '', modified: '2026-08-14T09:20:00Z' }]) }
 export function GetTOTP() { return Promise.resolve({ code: '123456', seconds: 18 }) }
 export function GeneratePassword(cfg) {
   const chars = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%^&*'
@@ -96,4 +96,33 @@ export function CreateDatabase() {
 }
 export function OpenDatabase() {
   return Promise.resolve({ ok: true, session: 'db-1', info, tree: structuredClone(tree) })
+}
+
+// ---- new bindings (lock/quit, db settings, kdf, history, icons) ----
+
+export function LockAll() {
+  return Promise.resolve({ ok: true, locked: [{ path: '/home/user/test.kdbx', dirty: false }] })
+}
+export function LockDatabase() { return Promise.resolve({ ok: true, path: '/home/user/test.kdbx', dirty: false }) }
+export function Quit() { return Promise.resolve({ ok: true }) }
+export function ListDatabases() { return Promise.resolve([info]) }
+
+export function GetKdfInfo() {
+  return Promise.resolve({ ok: true, algorithm: 'Argon2d', iterations: 47, memoryKB: 65536, parallelism: 2 })
+}
+export function SetKdfParams() { return Promise.resolve({ ok: true }) }
+export function CalibrateKdf(targetMs) {
+  // ~0.8 iterations per ms per 64 MiB on this class of machine
+  return Promise.resolve({ ok: true, iterations: Math.max(1, Math.round(targetMs / 13)), memoryKB: 65536, parallelism: 2 })
+}
+export function CreateDatabaseWithKdf(_p, _pw, _kf, _v, name, description) {
+  return Promise.resolve({ ok: true, session: 'db-1', info: { ...info, name: name || 'Test DB', description }, tree: structuredClone(tree) })
+}
+export function UpdateDatabaseSettings(_s, in_) {
+  return Promise.resolve({ ok: true, info: { ...info, name: in_.name, description: in_.description, recycleBinEnabled: in_.recycleBinEnabled } })
+}
+export function RestoreHistoryItem() { return Promise.resolve({ ok: true }) }
+export function DeleteHistoryItem() { return Promise.resolve({ ok: true }) }
+export function AddCustomIconFromFile() {
+  return Promise.resolve({ ok: true, uuid: 'ci-1', name: 'icon.png' })
 }
