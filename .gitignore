@@ -1,0 +1,43 @@
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+keepass-go
+keepass-go.app/
+build/bin/
+bin/
+dist/
+
+# Test
+*.test
+*.out
+coverage.html
+
+# Node
+node_modules/
+frontend/dist/
+frontend/node_modules/
+frontend/.svelte-kit/
+
+# Wails build artifacts
+frontend/wailsjs/*.js.map
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local test databases (never commit credentials)
+*.kdbx
+!test/testdata/*.kdbx
+
+# Environment
+.env
+.env.local
