@@ -69,7 +69,11 @@ export function GeneratePassword(cfg) {
 export function EstimateEntropy(pw) { return Math.round((pw || '').length * 5.7) }
 export function CopyToClipboard() { return Promise.resolve({ ok: true }) }
 export function AllTags() { return Promise.resolve(['dev', 'email', 'work', 'finance']) }
-export function OpenFileDialog2(_t, kind) { return Promise.resolve(kind === 'kdbx' ? '/home/user/test.kdbx' : '') }
+export function OpenFileDialog2(title, kind) {
+  if (kind === 'kdbx') return Promise.resolve('/home/user/test.kdbx')
+  if ((title || '').toLowerCase().includes('hibp') || (title || '').toLowerCase().includes('pwned')) return Promise.resolve('/home/user/pwned-passwords-sha1.txt')
+  return Promise.resolve('')
+}
 export function SaveFileDialog2() { return Promise.resolve('') }
 export function ConfirmQuestion() { return Promise.resolve(true) }
 export function CreateEntry(_s, _g, in_) {
@@ -125,4 +129,44 @@ export function RestoreHistoryItem() { return Promise.resolve({ ok: true }) }
 export function DeleteHistoryItem() { return Promise.resolve({ ok: true }) }
 export function AddCustomIconFromFile() {
   return Promise.resolve({ ok: true, uuid: 'ci-1', name: 'icon.png' })
+}
+
+// ---- reports bindings (health check / hibp / stats) ----
+
+const healthItems = [
+  { entryId: 'e4', title: 'Jira', username: 'jdoe', groupPath: '/Work', password: 'old', entropy: 21, age: 900, reasons: ['short', 'weak', 'old'] },
+  { entryId: 'e2', title: 'Wikipedia', username: 'reader', groupPath: '/Internet', password: 'correct horse battery', entropy: 58, age: 300, reasons: ['similar', 'reused'] },
+  { entryId: 'e5', title: 'Bank of Internet', username: 'jdoe', groupPath: '/Banking', password: 'Tr0ub4dor&3', entropy: 34, age: 260, reasons: ['similar'] },
+]
+export function GetHealthCheck() {
+  return Promise.resolve({
+    ok: true,
+    report: {
+      items: healthItems,
+      weak: 2, short: 1, reused: 1, old: 1, similar: 2, empty: 0,
+    },
+  })
+}
+export function CheckHIBP() {
+  return Promise.resolve({
+    ok: true,
+    hashes: 613584,
+    report: {
+      checked: 5, skipped: 0,
+      compromised: [
+        { entryId: 'e5', title: 'Bank of Internet', username: 'jdoe', groupPath: '/Banking', password: 'Tr0ub4dor&3', occurrences: 17 },
+        { entryId: 'e2', title: 'Wikipedia', username: 'reader', groupPath: '/Internet', password: 'correct horse battery', occurrences: 3 },
+      ],
+    },
+  })
+}
+export function GetStatistics() {
+  return Promise.resolve({
+    ok: true,
+    report: {
+      totalEntries: 5, withPassword: 5, withTotp: 3, withAttachments: 1, withURL: 5,
+      expired: 1, expiringSoon: 0, uniquePasswords: 4, avgEntropy: 62.4, minEntropy: 21,
+      maxEntropy: 96, avgAgeDays: 180.6, groups: 6, recycleBin: 1,
+    },
+  })
 }

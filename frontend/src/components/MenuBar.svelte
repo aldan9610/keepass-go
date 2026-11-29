@@ -150,6 +150,23 @@
     {/if}
   </div>
 
+  <div class="menubar-item" class:open={openMenu === 'reports'} onmouseover={() => openMenu && (openMenu = 'reports')} onclick={() => toggleMenu('reports')}>
+    {T('menuReports')}
+    {#if openMenu === 'reports'}
+      <div class="dropdown">
+        <div class="menu-item" class:disabled={!hasTabs} onclick={hasTabs ? item(() => modal.set({ kind: 'reportsHealth', payload: {} })) : undefined}>
+          <span>{T('repHealthCheck')}</span>
+        </div>
+        <div class="menu-item" class:disabled={!hasTabs} onclick={hasTabs ? item(() => modal.set({ kind: 'reportsHibp', payload: {} })) : undefined}>
+          <span>{T('repHibp')}</span>
+        </div>
+        <div class="menu-item" class:disabled={!hasTabs} onclick={hasTabs ? item(() => modal.set({ kind: 'reportsStats', payload: {} })) : undefined}>
+          <span>{T('repStats')}</span>
+        </div>
+      </div>
+    {/if}
+  </div>
+
   <div class="menubar-item" class:open={openMenu === 'help'} onmouseover={() => openMenu && (openMenu = 'help')} onclick={() => toggleMenu('help')}>
     {T('menuHelp')}
     {#if openMenu === 'help'}

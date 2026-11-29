@@ -17,6 +17,8 @@ export function CalibrateKdf(arg1:number,arg2:number,arg3:number):Promise<Record
 
 export function ChangeDatabaseCredentials(arg1:string,arg2:string,arg3:string):Promise<Record<string, any>>;
 
+export function CheckHIBP(arg1:string,arg2:string):Promise<Record<string, any>>;
+
 export function CloseDatabase(arg1:string):Promise<Record<string, any>>;
 
 export function ConfirmQuestion(arg1:string,arg2:string):Promise<boolean>;
@@ -55,11 +57,15 @@ export function GetEntries(arg1:string,arg2:string):Promise<Array<db.EntryRow>>;
 
 export function GetEntryDetail(arg1:string,arg2:string):Promise<db.EntryDetail>;
 
+export function GetHealthCheck(arg1:string):Promise<Record<string, any>>;
+
 export function GetHistory(arg1:string,arg2:string):Promise<Array<db.HistoryItem>>;
 
 export function GetKdfInfo(arg1:string):Promise<Record<string, any>>;
 
 export function GetSettings():Promise<main.Settings>;
+
+export function GetStatistics(arg1:string):Promise<Record<string, any>>;
 
 export function GetTOTP(arg1:string,arg2:string):Promise<main.TotpResult>;
 

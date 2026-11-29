@@ -53,6 +53,9 @@ export interface ModalState {
     | 'moveToGroup'
     | 'masterKey'
     | 'databaseSettings'
+    | 'reportsHealth'
+    | 'reportsHibp'
+    | 'reportsStats'
   // payload for the modal (entry id, group id, ...)
   payload: Record<string, any>
 }

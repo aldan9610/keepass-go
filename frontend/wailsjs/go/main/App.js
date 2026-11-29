@@ -30,6 +30,10 @@ export function ChangeDatabaseCredentials(arg1, arg2, arg3) {
   return window['go']['main']['App']['ChangeDatabaseCredentials'](arg1, arg2, arg3);
 }
 
+export function CheckHIBP(arg1, arg2) {
+  return window['go']['main']['App']['CheckHIBP'](arg1, arg2);
+}
+
 export function CloseDatabase(arg1) {
   return window['go']['main']['App']['CloseDatabase'](arg1);
 }
@@ -106,6 +110,10 @@ export function GetEntryDetail(arg1, arg2) {
   return window['go']['main']['App']['GetEntryDetail'](arg1, arg2);
 }
 
+export function GetHealthCheck(arg1) {
+  return window['go']['main']['App']['GetHealthCheck'](arg1);
+}
+
 export function GetHistory(arg1, arg2) {
   return window['go']['main']['App']['GetHistory'](arg1, arg2);
 }
@@ -116,6 +124,10 @@ export function GetKdfInfo(arg1) {
 
 export function GetSettings() {
   return window['go']['main']['App']['GetSettings']();
+}
+
+export function GetStatistics(arg1) {
+  return window['go']['main']['App']['GetStatistics'](arg1);
 }
 
 export function GetTOTP(arg1, arg2) {

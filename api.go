@@ -221,6 +221,57 @@ func (a *App) SetKdfParams(sessionID string, iterations float64, memoryKB float6
 	return map[string]interface{}{"ok": true}
 }
 
+// ---------- reports (health check / HIBP / statistics) ----------
+
+// GetHealthCheck analyses password health (weak, reused, old, similar...).
+func (a *App) GetHealthCheck(sessionID string) map[string]interface{} {
+	s := a.manager.Get(sessionID)
+	if s == nil {
+		return fail(a.t("unknownDatabase"))
+	}
+	rep, err := s.HealthCheck()
+	if err != nil {
+		return fail(err.Error())
+	}
+	return map[string]interface{}{"ok": true, "report": rep}
+}
+
+// CheckHIBP checks every password against a local HIBP "Pwned Passwords"
+// SHA-1 list (.txt). The check is entirely offline: passwords never leave
+// the machine, only their SHA-1 digests are compared.
+func (a *App) CheckHIBP(sessionID, listPath string) map[string]interface{} {
+	s := a.manager.Get(sessionID)
+	if s == nil {
+		return fail(a.t("unknownDatabase"))
+	}
+	data, err := os.ReadFile(listPath)
+	if err != nil {
+		return fail(a.t("hibpCannotRead"))
+	}
+	hashes := db.ParseHIBPSha1List(data)
+	if len(hashes) == 0 {
+		return fail(a.t("hibpEmptyList"))
+	}
+	rep, err := s.CheckHIBP(hashes)
+	if err != nil {
+		return fail(err.Error())
+	}
+	return map[string]interface{}{"ok": true, "report": rep, "hashes": len(hashes)}
+}
+
+// GetStatistics returns database-wide statistics for the Reports dialog.
+func (a *App) GetStatistics(sessionID string) map[string]interface{} {
+	s := a.manager.Get(sessionID)
+	if s == nil {
+		return fail(a.t("unknownDatabase"))
+	}
+	rep, err := s.Statistics()
+	if err != nil {
+		return fail(err.Error())
+	}
+	return map[string]interface{}{"ok": true, "report": rep}
+}
+
 // RestoreHistoryItem restores an old snapshot of an entry (flat index).
 func (a *App) RestoreHistoryItem(sessionID, entryID string, index int) map[string]interface{} {
 	s := a.manager.Get(sessionID)

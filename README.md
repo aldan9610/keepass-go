@@ -32,6 +32,16 @@ A clean-room reimplementation of a KeePassXC-style password manager built with *
 - **Entry history**: browse, **restore to any snapshot** and delete individual versions from the entry editor's History tab.
 - **Custom icons**: upload PNG/JPG icons (≤ 512 KiB) from the entry editor's Icon tab; they round-trip through the KDBX file.
 
+### Reports (KeePassXC-style)
+
+| Health Check | HIBP |
+|---|---|
+| ![Health Check](docs/screenshots/12-reports-health.png) | ![Reports dark](docs/screenshots/13-reports-dark.png) |
+
+- **Health Check**: flags weak (< 65 bits entropy), short (< 12 chars), reused, old (> 2 years unchanged) and title/username-similar passwords, sorted by severity.
+- **Have I Been Pwned?**: checks every password against a local HIBP "Pwned Passwords" SHA-1 list (`.txt`, optional `HASH:COUNT` format). Fully offline — only SHA-1 digests are compared, passwords never leave the machine.
+- **Statistics**: entries, unique passwords, TOTP/attachments/URL coverage, expiry outlook, average/min/max entropy, average password age, group count.
+
 ## Development
 
 Requirements: Go 1.23+, Node.js 20+, Wails CLI v2, GTK3 + WebKit2GTK dev packages (Linux).
@@ -73,6 +83,7 @@ frontend/src/                       Svelte 5 UI (stores, 20 components, i18n, ic
 - [x] Core: KDBX 3.1/4 open-create-save, key files, atomic writes, KDF calibration
 - [x] Entries/groups: CRUD, history (browse/restore/delete), recycle bin, attachments, custom icons (incl. upload), TOTP
 - [x] Search, generator, settings, i18n EN/ES, light/dark themes
+- [x] Reports: Health Check, HIBP (offline SHA-1 lists), Statistics
 - [x] Lock databases / idle lock / quit flows with auto-save and last-file memory
 - [x] Auto-Type sequence parser (execution needs per-platform backends)
 - [ ] Browser integration (keepassxc-browser protocol) — not implemented

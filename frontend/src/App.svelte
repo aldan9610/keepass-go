@@ -13,6 +13,7 @@
   import MoveDialog from './components/MoveDialog.svelte'
   import MasterKeyDialog from './components/MasterKeyDialog.svelte'
   import DatabaseSettingsDialog from './components/DatabaseSettingsDialog.svelte'
+  import ReportsDialog from './components/ReportsDialog.svelte'
   import MenuBar from './components/MenuBar.svelte'
   import Toolbar from './components/Toolbar.svelte'
   import StatusBar from './components/StatusBar.svelte'
@@ -107,6 +108,8 @@
     <MasterKeyDialog />
   {:else if $modal.kind === 'databaseSettings'}
     <DatabaseSettingsDialog />
+  {:else if $modal.kind === 'reportsHealth' || $modal.kind === 'reportsHibp' || $modal.kind === 'reportsStats'}
+    <ReportsDialog />
   {/if}
 
   <Toaster />
