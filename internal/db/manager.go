@@ -10,6 +10,7 @@ import (
 	"sync"
 
 	g "github.com/tobischo/gokeepasslib/v3"
+	w "github.com/tobischo/gokeepasslib/v3/wrappers"
 )
 
 // Session holds one open database.
@@ -21,8 +22,20 @@ type Session struct {
 	KeyFile  string // path of key file, "" if none
 	Dirty    bool   // unsaved changes
 
+	// prevParents remembers where entries lived before being moved to the
+	// recycle bin, for Restore Entry. KDBX 3.1 cannot persist this in the
+	// file (PreviousParentGroup is 4.1-only), so we track it in memory too.
+	prevParents map[string]string
+
 	// clipboard expiry and lock helpers live in the app layer, not here
 	mu sync.Mutex
+}
+
+func (s *Session) rememberParent(entryID, groupID string) {
+	if s.prevParents == nil {
+		s.prevParents = map[string]string{}
+	}
+	s.prevParents[entryID] = groupID
 }
 
 // Manager keeps all open sessions (one per open tab, KeePassXC style).
@@ -81,6 +94,10 @@ func (m *Manager) Create(path, password, keyFile string, version int, name strin
 	}
 
 	db.Content.Meta.Generator = "keepass-go"
+	// KeePassXC creates databases with the recycle bin enabled by default
+	db.Content.Meta.RecycleBinEnabled = w.NewBoolWrapper(true)
+	// gokeepasslib's NewRootData adds sample entries; KeePassXC starts empty
+	db.Content.Root.Groups[0].Entries = nil
 	if name != "" {
 		db.Content.Meta.DatabaseName = name
 	}
@@ -114,6 +131,9 @@ func buildCredentials(password, keyFile string) (*g.DBCredentials, error) {
 }
 
 func saveToFile(db *g.Database, path string) error {
+	// Values must be LOCKED before Encode: the Encoder internally runs an
+	// Unlock->Lock pass to normalize ordering, which is only idempotent when
+	// the in-memory values are locked (see gokeepasslib README).
 	if err := db.LockProtectedEntries(); err != nil {
 		return fmt.Errorf("cannot lock protected entries: %w", err)
 	}

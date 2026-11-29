@@ -358,6 +358,14 @@ func (s *Session) DeleteEntry(entryID string, force bool) error {
 	}
 	bin := s.recycleBinGroup()
 	if !force && s.DB.Content.Meta.RecycleBinEnabled.Bool && bin != nil && !s.isInside(grp, bin) {
+		// recycleBinGroup() may have appended to root.Groups and reallocated
+		// the slice: re-resolve the source group pointer before moving.
+		if grp2, _, ok := s.findGroup(uuidString(grp.UUID)); ok {
+			grp = grp2
+		}
+		if e2, _, err := s.findEntry(entryID); err == nil {
+			e = e2
+		}
 		return s.moveEntryTo(e, grp, bin)
 	}
 	// permanent delete
@@ -389,6 +397,13 @@ func (s *Session) RestoreEntry(entryID string) error {
 			dest = dg
 		}
 	}
+	if dest == nil && s.prevParents != nil {
+		if pid, ok := s.prevParents[entryID]; ok {
+			if dg, _, ok2 := s.findGroup(pid); ok2 {
+				dest = dg
+			}
+		}
+	}
 	if dest == nil {
 		dest = rootGroup(s)
 	}
@@ -399,7 +414,11 @@ func (s *Session) moveEntryTo(e *g.Entry, from, to *g.Group) error {
 	for i := range from.Entries {
 		if &from.Entries[i] == e {
 			from.Entries = append(from.Entries[:i], from.Entries[i+1:]...)
-			e.PreviousParentGroup = fromUUIDPtr(from)
+			s.rememberParent(uuidString(e.UUID), uuidString(from.UUID))
+			// PreviousParentGroup is a KDBX 4.1 feature; skip on older formats
+			if s.isKDBX41() {
+				e.PreviousParentGroup = fromUUIDPtr(from)
+			}
 			now := w.Now()
 			e.Times.LocationChanged = &now
 			to.Entries = append(to.Entries, *e)
@@ -408,6 +427,11 @@ func (s *Session) moveEntryTo(e *g.Entry, from, to *g.Group) error {
 		}
 	}
 	return errors.New("entry not found in source group")
+}
+
+func (s *Session) isKDBX41() bool {
+	sig := s.DB.Header.Signature
+	return sig != nil && sig.MajorVersion == 4 && sig.MinorVersion >= 1
 }
 
 func fromUUIDPtr(grp *g.Group) *g.UUID {
