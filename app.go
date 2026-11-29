@@ -51,16 +51,18 @@ func (a *App) SaveFileDialog(title string) string {
 
 // MessageDialog shows a native message box
 func (a *App) MessageDialog(messageType string, title string, message string) string {
-	var t runtime.MessageDialogType
+	var t runtime.DialogType
 	switch messageType {
 	case "info":
-		t = runtime.MessageDialogTypeInformation
+		t = runtime.InfoDialog
 	case "warning":
-		t = runtime.MessageDialogTypeWarning
+		t = runtime.WarningDialog
 	case "error":
-		t = runtime.MessageDialogTypeError
+		t = runtime.ErrorDialog
+	case "question":
+		t = runtime.QuestionDialog
 	default:
-		t = runtime.MessageDialogTypeInfo
+		t = runtime.InfoDialog
 	}
 	_, err := runtime.MessageDialog(a.ctx, runtime.MessageDialogOptions{
 		Type:          t,

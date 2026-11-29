@@ -31,7 +31,6 @@ func main() {
 		},
 		Linux: &linux.Options{
 			WindowIsTranslucent: false,
-			WebviewUserDataPath: "/tmp/keepass-go-webview",
 		},
 	})
 
