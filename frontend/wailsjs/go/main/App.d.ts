@@ -5,6 +5,8 @@ import {db} from '../models';
 
 export function AddAttachment(arg1:string,arg2:string,arg3:string,arg4:string):Promise<Record<string, any>>;
 
+export function AddAttachmentFromFile(arg1:string,arg2:string,arg3:string):Promise<Record<string, any>>;
+
 export function AddCustomIcon(arg1:string,arg2:string,arg3:string):Promise<Record<string, any>>;
 
 export function AllTags(arg1:string):Promise<Array<string>>;

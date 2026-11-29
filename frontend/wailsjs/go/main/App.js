@@ -6,6 +6,10 @@ export function AddAttachment(arg1, arg2, arg3, arg4) {
   return window['go']['main']['App']['AddAttachment'](arg1, arg2, arg3, arg4);
 }
 
+export function AddAttachmentFromFile(arg1, arg2, arg3) {
+  return window['go']['main']['App']['AddAttachmentFromFile'](arg1, arg2, arg3);
+}
+
 export function AddCustomIcon(arg1, arg2, arg3) {
   return window['go']['main']['App']['AddCustomIcon'](arg1, arg2, arg3);
 }

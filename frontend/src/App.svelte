@@ -1,15 +1,99 @@
-<main class="container">
-  <h1>keepass-go</h1>
-  <p>Loading…</p>
-</main>
+<script lang="ts">
+  import { onMount } from 'svelte'
+  import Welcome from './components/Welcome.svelte'
+  import DatabaseView from './components/DatabaseView.svelte'
+  import SettingsDialog from './components/SettingsDialog.svelte'
+  import EntryEditor from './components/EntryEditor.svelte'
+  import GroupEditor from './components/GroupEditor.svelte'
+  import NewDatabaseWizard from './components/NewDatabaseWizard.svelte'
+  import UnlockDialog from './components/UnlockDialog.svelte'
+  import TotpDialog from './components/TotpDialog.svelte'
+  import GeneratorDialog from './components/GeneratorDialog.svelte'
+  import AboutDialog from './components/AboutDialog.svelte'
+  import MoveDialog from './components/MoveDialog.svelte'
+  import MasterKeyDialog from './components/MasterKeyDialog.svelte'
+  import MenuBar from './components/MenuBar.svelte'
+  import Toolbar from './components/Toolbar.svelte'
+  import StatusBar from './components/StatusBar.svelte'
+  import Toaster from './components/Toaster.svelte'
+  import { currentView, modal, loadSettings, tabs } from './stores/app'
+  import { get } from 'svelte/store'
 
-<style>
-  .container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    height: 100vh;
-    font-family: system-ui, -apple-system, sans-serif;
+  let ready = $state(false)
+
+  onMount(async () => {
+    await loadSettings()
+    ready = true
+  })
+
+  // keyboard shortcuts (global, KeePassXC style)
+  function onKeydown(e: KeyboardEvent) {
+    if (!ready) return
+    const mod = e.ctrlKey
+    const hasTabs = get(tabs).length > 0
+    if (mod && e.key === 'n') {
+      modal.set({ kind: 'newDatabase', payload: {} })
+      e.preventDefault()
+    } else if (mod && e.key === 'o') {
+      window.dispatchEvent(new CustomEvent('keepass:open'))
+      e.preventDefault()
+    } else if (mod && e.key === 's' && hasTabs) {
+      window.dispatchEvent(new CustomEvent('keepass:save'))
+      e.preventDefault()
+    } else if (mod && e.key === 'f' && hasTabs) {
+      window.dispatchEvent(new CustomEvent('keepass:search'))
+      e.preventDefault()
+    } else if (mod && e.key.toLowerCase() === 'b' && hasTabs) {
+      window.dispatchEvent(new CustomEvent('keepass:toggleGroups'))
+      e.preventDefault()
+    } else if (mod && e.key === 'l' && hasTabs) {
+      window.dispatchEvent(new CustomEvent('keepass:lock'))
+      e.preventDefault()
+    } else if (e.key === 'F1') {
+      modal.set({ kind: 'about', payload: {} })
+      e.preventDefault()
+    }
   }
-</style>
+
+  const view = $derived(
+    get(tabs).length > 0 && get(currentView) === 'welcome' ? 'database' : get(currentView),
+  )
+  const m = $derived(get(modal))
+</script>
+
+<svelte:window onkeydown={onKeydown} />
+
+{#if ready}
+  <MenuBar />
+  <Toolbar />
+  {#if view === 'welcome'}
+    <Welcome />
+  {:else if view === 'database'}
+    <DatabaseView />
+  {/if}
+  <StatusBar />
+
+  {#if m.kind === 'settings'}
+    <SettingsDialog />
+  {:else if m.kind === 'entryEditor'}
+    <EntryEditor />
+  {:else if m.kind === 'groupEditor'}
+    <GroupEditor />
+  {:else if m.kind === 'newDatabase'}
+    <NewDatabaseWizard />
+  {:else if m.kind === 'unlock'}
+    <UnlockDialog />
+  {:else if m.kind === 'totpSetup' || m.kind === 'totpShow'}
+    <TotpDialog mode={m.kind} />
+  {:else if m.kind === 'generator'}
+    <GeneratorDialog />
+  {:else if m.kind === 'about'}
+    <AboutDialog />
+  {:else if m.kind === 'moveToGroup'}
+    <MoveDialog />
+  {:else if m.kind === 'masterKey'}
+    <MasterKeyDialog />
+  {/if}
+
+  <Toaster />
+{/if}

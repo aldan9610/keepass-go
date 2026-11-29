@@ -2,6 +2,8 @@ package main
 
 import (
 	"encoding/base64"
+	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -415,6 +417,23 @@ func (a *App) AddAttachment(sessionID, entryID, name, dataB64 string) map[string
 		return fail(err.Error())
 	}
 	return map[string]interface{}{"ok": true}
+}
+
+// AddAttachmentFromFile reads a local file and attaches it (native-file flow).
+func (a *App) AddAttachmentFromFile(sessionID, entryID, path string) map[string]interface{} {
+	s := a.manager.Get(sessionID)
+	if s == nil {
+		return fail(a.t("unknownDatabase"))
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return fail(err.Error())
+	}
+	name := filepath.Base(path)
+	if err := s.AddAttachment(entryID, name, data); err != nil {
+		return fail(err.Error())
+	}
+	return map[string]interface{}{"ok": true, "name": name, "size": len(data)}
 }
 
 // GetAttachment returns base64 content for download/preview.
