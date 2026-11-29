@@ -2,7 +2,12 @@ module keepass-go
 
 go 1.26.0
 
-require github.com/wailsapp/wails/v2 v2.10.1
+require (
+	github.com/tobischo/argon2 v0.2.0
+	github.com/tobischo/gokeepasslib/v3 v3.7.1
+	github.com/wailsapp/wails/v2 v2.10.1
+	golang.org/x/text v0.43.0
+)
 
 require (
 	github.com/bep/debounce v1.2.1 // indirect
@@ -22,10 +27,7 @@ require (
 	github.com/pkg/errors v0.9.1 // indirect
 	github.com/rivo/uniseg v0.4.7 // indirect
 	github.com/samber/lo v1.49.1 // indirect
-	github.com/stretchr/testify v1.12.1 // indirect
 	github.com/tkrajina/go-reflector v0.5.8 // indirect
-	github.com/tobischo/argon2 v0.2.0 // indirect
-	github.com/tobischo/gokeepasslib/v3 v3.7.1 // indirect
 	github.com/valyala/bytebufferpool v1.0.0 // indirect
 	github.com/valyala/fasttemplate v1.2.2 // indirect
 	github.com/wailsapp/go-webview2 v1.0.19 // indirect
@@ -33,5 +35,4 @@ require (
 	golang.org/x/crypto v0.58.0 // indirect
 	golang.org/x/net v0.60.0 // indirect
 	golang.org/x/sys v0.49.0 // indirect
-	golang.org/x/text v0.43.0 // indirect
 )
