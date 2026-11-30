@@ -44,7 +44,7 @@ A clean-room reimplementation of a KeePassXC-style password manager built with *
 
 ## Development
 
-Requirements: Go 1.23+, Node.js 20+, Wails CLI v2, GTK3 + WebKit2GTK dev packages (Linux).
+Requirements: Go 1.27.4 (pinned in `go.mod`; GOTOOLCHAIN downloads it automatically), Node.js 20+, Wails CLI v2, GTK3 + WebKit2GTK dev packages (Linux).
 
 ```bash
 wails doctor   # check dependencies
@@ -52,6 +52,26 @@ wails dev      # live-reload development
 wails build    # production build
 go test ./...  # backend tests (KDBX roundtrips, TOTP, search, generator, autotype)
 ```
+
+### Offline builds (vendored dependencies)
+
+All Go dependencies are vendored in `vendor/`, so the backend compiles with no network access — only the Go toolchain and (for the frontend) the prebuilt `frontend/dist` are needed:
+
+```bash
+# backend only, fully offline (both the app and its tests):
+GOPROXY=off go build ./...
+GOPROXY=off go test ./...
+
+# full app offline, using the prebuilt frontend assets (no npm required):
+#   Linux:   tags webkit2_41,production + CGO (needs WebKit dev libs)
+#   Windows: CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -ldflags="-H windowsgui" .
+GOPROXY=off CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w -H windowsgui" -o keepass-go.exe .
+
+# offline frontend rebuild too: node_modules/ ships in the release archive
+cd frontend && npm run build   # then rebuild the backend to embed it
+```
+
+After changing dependencies: `go mod tidy && go mod vendor`.
 
 Regenerate the i18n tables and TS bindings after editing `i18n.go`:
 
