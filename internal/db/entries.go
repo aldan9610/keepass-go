@@ -430,6 +430,40 @@ func (s *Session) truncateHistory(e *g.Entry) {
 	}
 }
 
+// DuplicateEntry clones an entry into the same group: new UUID and fresh
+// timestamps, but attachments, custom data (TOTP) and history are copied.
+// The copy is inserted right after the original (KeePassXC behavior).
+func (s *Session) DuplicateEntry(entryID string) (*EntryDetail, error) {
+	e, grp, err := s.findEntry(entryID)
+	if err != nil {
+		return nil, err
+	}
+	dup := e.Clone()
+	dup.UUID = g.NewUUID()
+	now := w.Now()
+	dup.Times.CreationTime = &now
+	mnow := w.Now()
+	dup.Times.LastModificationTime = &mnow
+	// Locate by UUID (the pointer may shift if the slice is reallocated)
+	// and insert the copy right after the original.
+	idx := -1
+	for i := range grp.Entries {
+		if uuidString(grp.Entries[i].UUID) == entryID {
+			idx = i
+			break
+		}
+	}
+	if idx < 0 {
+		grp.Entries = append(grp.Entries, dup)
+	} else {
+		grp.Entries = append(grp.Entries, g.Entry{})
+		copy(grp.Entries[idx+2:], grp.Entries[idx+1:])
+		grp.Entries[idx+1] = dup
+	}
+	s.markDirty()
+	return s.EntryDetail(uuidString(dup.UUID))
+}
+
 // DeleteEntry moves an entry to the recycle bin (or deletes permanently
 // if the bin is disabled, the entry is already inside the bin, or force=true).
 func (s *Session) DeleteEntry(entryID string, force bool) error {

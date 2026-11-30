@@ -161,30 +161,33 @@
     },
     'keepass:duplicateEntry': async () => {
       if (!tab || !tab.selectedEntryId) return
-      const d = await api.GetEntryDetail(tab.info.id, tab.selectedEntryId)
-      if (!d) return
-      const res = await api.CreateEntry(tab.info.id, tab.selectedGroupId, {
-        title: `${d.title} - copy`,
-        username: d.username,
-        password: d.password,
-        url: d.url,
-        notes: d.notes,
-        tags: d.tags,
-        iconId: d.iconId,
-        customIconUuid: d.customIconUuid ?? '',
-        fgColor: d.fgColor ?? '',
-        bgColor: d.bgColor ?? '',
-        expires: d.expires,
-        expiryTime: d.expiryTime ?? '',
-        autoTypeEnabled: d.autoTypeEnabled,
-        autoTypeSequence: d.autoTypeSequence,
-        autoTypeAssociations: d.autoTypeAssociations ?? [],
-        attributes: d.attributes ?? [],
-        overrideUrl: d.overrideUrl ?? '',
-        excludeFromReports: d.excludeFromReports,
-      })
-      if (res.ok) afterMutation(tab.info.id)
+      const res = await api.DuplicateEntry(tab.info.id, tab.selectedEntryId)
+      if (res.ok) {
+        const entry = (res as any).entry
+        if (entry?.id) selectEntry(tab.info.id, entry.id)
+        afterMutation(tab.info.id)
+      } else toast(String(res.error), 'error')
+    },
+    'keepass:autoType': async () => {
+      if (!tab || !tab.selectedEntryId) return
+      toast(T('autoTypeSwitchWindow'))
+      const res = await api.AutoTypeEntry(tab.info.id, tab.selectedEntryId, 2000)
+      if (!res.ok) toast(String(res.error), 'error')
+    },
+    'keepass:exportCsv': async () => {
+      if (!tab) return
+      const base = (tab.info.fileName || 'database').replace(/\.kdbx$/i, '')
+      const path = await api.SaveFileDialog2(T('menuExportCsv'), 'csv', `${base}.csv`)
+      if (!path) return
+      const res = await api.ExportDatabaseCSV(tab.info.id, path)
+      if (res.ok) toast(T('csvExportDone'))
       else toast(String(res.error), 'error')
+    },
+    'keepass:importCsv': async () => {
+      if (!tab) return
+      const path = await api.OpenFileDialog2(T('menuImportCsv'), 'csv')
+      if (!path) return
+      modal.set({ kind: 'csvImport', payload: { path } })
     },
     'keepass:save': async () => {
       const { saveActiveDatabase } = await import('../lib/actions')
@@ -235,7 +238,8 @@
     'keepass:search', 'keepass:toggleGroups', 'keepass:copyUsername', 'keepass:copyPassword',
     'keepass:copyURL', 'keepass:totpShow', 'keepass:totpSetup', 'keepass:moveToGroup',
     'keepass:emptyBin', 'keepass:sortAZ', 'keepass:sortZA', 'keepass:deleteEntry',
-    'keepass:deleteGroup', 'keepass:duplicateEntry', 'keepass:save', 'keepass:saveAs',
+    'keepass:deleteGroup', 'keepass:duplicateEntry', 'keepass:autoType',
+    'keepass:importCsv', 'keepass:exportCsv', 'keepass:save', 'keepass:saveAs',
     'keepass:close', 'keepass:lock', 'keepass:quit', 'keepass:databaseSettings',
   ]
 

@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.3'
+
+      - name: Backend vet + tests (offline, vendored)
+        run: |
+          go vet ./internal/...
+          GOPROXY=off go test ./internal/...
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Frontend build
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Cross-compile Windows binary (offline)
+        run: |
+          GOPROXY=off CGO_ENABLED=0 GOOS=windows GOARCH=amd64 \
+            go build -trimpath -ldflags="-s -w -H windowsgui" \
+            -o keepass-go-windows-amd64.exe .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: keepass-go-windows-amd64
+          path: keepass-go-windows-amd64.exe
+          retention-days: 14

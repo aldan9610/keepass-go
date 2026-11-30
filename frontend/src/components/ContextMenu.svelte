@@ -15,6 +15,7 @@
           { label: T('menuCopyUsername'), event: 'keepass:copyUsername', enabled: hasSelection },
           { label: T('menuCopyPassword'), event: 'keepass:copyPassword', enabled: hasSelection },
           { label: T('menuCopyURL'), event: 'keepass:copyURL', enabled: hasSelection },
+          { label: T('menuAutoType'), event: 'keepass:autoType', enabled: hasSelection },
           { sep: true },
           { label: T('menuTOTP'), event: 'keepass:totpShow', enabled: hasSelection },
           { label: T('menuSetupTOTP'), event: 'keepass:totpSetup', enabled: hasSelection },

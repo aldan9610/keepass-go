@@ -11,7 +11,9 @@ A clean-room reimplementation of a KeePassXC-style password manager built with *
 - **TOTP**: reads all KeePassXC storage formats (`otpauth://` URIs, KeeOtp, legacy seed/settings, KeePass2 native custom data), RFC 6238 with SHA1/256/512 + Steam encoder, live countdown in the preview panel.
 - **Search**: KeePassXC term syntax — free words, `user:`/`title:`/`url:`/`notes:`/`group:`/`tag:`/`attr:`, `is:expired`, `is:weak`, `has:totp`, `-term` exclusion, `+term` exact.
 - **Password generator**: character classes (upper/lower/digits/braces/punctuation/quotes/dashes/math/logograms/extended ASCII), exclusions, look-alike removal, hex mode, EFF large wordlist passphrases (7,776 words) with separators and casing, live entropy/strength meter.
-- **Auto-Type**: full KeePassXC sequence parser (`{USERNAME}`, `{TAB}`, `{DELAY x}`, modifiers `^ % + ~`, unknown-token passthrough) with a testable action model; OS keystroke injection is a no-op stub on platforms without support.
+- **Auto-Type**: full KeePassXC sequence parser (`{USERNAME}`, `{TAB}`, `{DELAY x}`, modifiers `^ % + ~`, unknown-token passthrough) **plus real keystroke injection** — xdotool on Linux (X11/XWayland) and Win32 SendInput on Windows (no cgo); trigger with `Ctrl+Shift+T` or the context menu, resolved sequence = entry override → innermost group default → KeePassXC default.
+- **CSV import/export** (KeePassXC-compatible columns): export every entry incl. TOTP as `otpauth://` URIs; import with a column-mapping dialog and auto-detected headers (KeePassXC/KeePass1/Bitwarden-style).
+- **Duplicate entry** (Ctrl+D) copies attachments, TOTP and history with a fresh UUID, and groups move via drag & drop in the tree.
 - **UI**: faithful KeePassXC layout — menu bar, toolbar with database tabs, group tree, sortable entry table, preview panel with TOTP, context menus, keyboard shortcuts (Ctrl+N/O/S/F/B/L/Q, Del, Enter, arrows, F1), native file/message dialogs, toasts. Light/dark/auto themes (KDE Breeze palette).
 - **i18n**: complete English and Spanish interfaces (243 keys), switchable live.
 - **Security**: clipboard auto-clear (configurable), lock-on-idle, hide-passwords mode, settings persisted under the user config dir.
@@ -105,9 +107,11 @@ frontend/src/                       Svelte 5 UI (stores, 20 components, i18n, ic
 - [x] Search, generator, settings, i18n EN/ES, light/dark themes
 - [x] Reports: Health Check, HIBP (offline SHA-1 lists), Statistics
 - [x] Lock databases / idle lock / quit flows with auto-save and last-file memory
-- [x] Auto-Type sequence parser (execution needs per-platform backends)
+- [x] Auto-Type: parser + real injection (xdotool / Win32 SendInput), Ctrl+Shift+T
+- [x] CSV import/export (KeePassXC-compatible, mapping dialog, TOTP roundtrip)
+- [x] Duplicate entry with attachments/TOTP/history; group drag & drop
 - [ ] Browser integration (keepassxc-browser protocol) — not implemented
-- [ ] YubiKey challenge-response, KeeShare, Secret Service (D-Bus)
+- [ ] YubiKey challenge-response, KeeShare, Secret Service (D-Bus), merge/sync
 
 ## License
 

@@ -22,6 +22,10 @@ export function AllTags(arg1) {
   return window['go']['main']['App']['AllTags'](arg1);
 }
 
+export function AutoTypeEntry(arg1, arg2, arg3) {
+  return window['go']['main']['App']['AutoTypeEntry'](arg1, arg2, arg3);
+}
+
 export function CalibrateKdf(arg1, arg2, arg3) {
   return window['go']['main']['App']['CalibrateKdf'](arg1, arg2, arg3);
 }
@@ -82,12 +86,20 @@ export function DeleteHistoryItem(arg1, arg2, arg3) {
   return window['go']['main']['App']['DeleteHistoryItem'](arg1, arg2, arg3);
 }
 
+export function DuplicateEntry(arg1, arg2) {
+  return window['go']['main']['App']['DuplicateEntry'](arg1, arg2);
+}
+
 export function EmptyRecycleBin(arg1) {
   return window['go']['main']['App']['EmptyRecycleBin'](arg1);
 }
 
 export function EstimateEntropy(arg1) {
   return window['go']['main']['App']['EstimateEntropy'](arg1);
+}
+
+export function ExportDatabaseCSV(arg1, arg2) {
+  return window['go']['main']['App']['ExportDatabaseCSV'](arg1, arg2);
 }
 
 export function GeneratePassword(arg1) {
@@ -138,6 +150,10 @@ export function GetTree(arg1) {
   return window['go']['main']['App']['GetTree'](arg1);
 }
 
+export function ImportDatabaseCSV(arg1, arg2, arg3) {
+  return window['go']['main']['App']['ImportDatabaseCSV'](arg1, arg2, arg3);
+}
+
 export function ListDatabases() {
   return window['go']['main']['App']['ListDatabases']();
 }
@@ -164,6 +180,10 @@ export function OpenDatabase(arg1, arg2, arg3) {
 
 export function OpenFileDialog2(arg1, arg2) {
   return window['go']['main']['App']['OpenFileDialog2'](arg1, arg2);
+}
+
+export function ParseCSVHeader(arg1) {
+  return window['go']['main']['App']['ParseCSVHeader'](arg1);
 }
 
 export function Quit() {

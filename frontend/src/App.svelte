@@ -14,6 +14,7 @@
   import MasterKeyDialog from './components/MasterKeyDialog.svelte'
   import DatabaseSettingsDialog from './components/DatabaseSettingsDialog.svelte'
   import ReportsDialog from './components/ReportsDialog.svelte'
+  import CsvImportDialog from './components/CsvImportDialog.svelte'
   import MenuBar from './components/MenuBar.svelte'
   import Toolbar from './components/Toolbar.svelte'
   import StatusBar from './components/StatusBar.svelte'
@@ -59,6 +60,9 @@
       e.preventDefault()
     } else if (mod && e.key === 'l' && hasTabs) {
       window.dispatchEvent(new CustomEvent('keepass:lock'))
+      e.preventDefault()
+    } else if (mod && e.shiftKey && e.key.toLowerCase() === 't' && hasTabs) {
+      window.dispatchEvent(new CustomEvent('keepass:autoType'))
       e.preventDefault()
     } else if (mod && e.key.toLowerCase() === 'q') {
       window.dispatchEvent(new CustomEvent('keepass:quit'))
@@ -110,6 +114,8 @@
     <DatabaseSettingsDialog />
   {:else if $modal.kind === 'reportsHealth' || $modal.kind === 'reportsHibp' || $modal.kind === 'reportsStats'}
     <ReportsDialog />
+  {:else if $modal.kind === 'csvImport'}
+    <CsvImportDialog />
   {/if}
 
   <Toaster />

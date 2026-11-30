@@ -84,6 +84,11 @@
       new CustomEvent('keepass:entryContext', { detail: { x: e.clientX, y: e.clientY } }),
     )
   }
+
+  function onRowDragStart(e: DragEvent, row: EntryRow) {
+    e.dataTransfer?.setData('application/x-keepass-entry', row.id)
+    if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move'
+  }
 </script>
 
 <div class="entry-table-wrap">
@@ -104,6 +109,8 @@
         <tr
           class:selected={selectedEntryId === row.id}
           class:expired={row.expired}
+          draggable="true"
+          ondragstart={(e) => onRowDragStart(e, row)}
           onclick={(e) => onRowClick(e, row)}
           ondblclick={() => onRowDblClick(row)}
           oncontextmenu={(e) => onRowContext(e, row)}

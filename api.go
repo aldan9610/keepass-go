@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/base64"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -9,6 +10,7 @@ import (
 
 	wruntime "github.com/wailsapp/wails/v2/pkg/runtime"
 
+	"keepass-go/internal/autotype"
 	"keepass-go/internal/db"
 )
 
@@ -806,6 +808,8 @@ func (a *App) SaveFileDialog2(title, filterKind, defaultName string) string {
 	switch filterKind {
 	case "kdbx":
 		filters = []string{"KeePass 2 Database (*.kdbx)|*.kdbx"}
+	case "csv":
+		filters = []string{"CSV files (*.csv)|*.csv"}
 	case "attachment":
 		filters = []string{"All files (*.*)|*.*"}
 	default:
@@ -816,6 +820,96 @@ func (a *App) SaveFileDialog2(title, filterKind, defaultName string) string {
 		return ""
 	}
 	return path
+}
+
+// ---------- duplicate / csv / auto-type ----------
+
+// DuplicateEntry clones the entry (attachments, TOTP and history included)
+// into the same group with a new UUID.
+func (a *App) DuplicateEntry(sessionID, entryID string) map[string]interface{} {
+	s := a.manager.Get(sessionID)
+	if s == nil {
+		return fail(a.t("unknownDatabase"))
+	}
+	d, err := s.DuplicateEntry(entryID)
+	if err != nil {
+		return fail(err.Error())
+	}
+	return map[string]interface{}{"ok": true, "entry": d}
+}
+
+// ExportDatabaseCSV writes every entry as KeePassXC-compatible CSV.
+func (a *App) ExportDatabaseCSV(sessionID, destPath string) map[string]interface{} {
+	s := a.manager.Get(sessionID)
+	if s == nil {
+		return fail(a.t("unknownDatabase"))
+	}
+	data, err := s.ExportCSV()
+	if err != nil {
+		return fail(err.Error())
+	}
+	if err := writeFileAtomically(destPath, data); err != nil {
+		return fail(err.Error())
+	}
+	return map[string]interface{}{"ok": true}
+}
+
+// CSVHeaderResult carries the header of a CSV file plus the guessed mapping.
+type CSVHeaderResult struct {
+	OK      bool           `json:"ok"`
+	Error   string         `json:"error,omitempty"`
+	Header  []string       `json:"header,omitempty"`
+	Mapping db.CSVMapping  `json:"mapping"`
+}
+
+// ParseCSVHeader reads the header of a CSV file and guesses the field
+// mapping so the import dialog can pre-select columns.
+func (a *App) ParseCSVHeader(path string) CSVHeaderResult {
+	header, _, err := db.ParseCSVFile(path)
+	if err != nil {
+		return CSVHeaderResult{OK: false, Error: err.Error(), Mapping: db.GuessCSVMapping(nil)}
+	}
+	return CSVHeaderResult{OK: true, Header: header, Mapping: db.GuessCSVMapping(header)}
+}
+
+// ImportDatabaseCSV imports entries from a CSV file using the given column
+// mapping (indices as returned by ParseCSVHeader; -1 = unmapped).
+func (a *App) ImportDatabaseCSV(sessionID, path string, mapping db.CSVMapping) map[string]interface{} {
+	s := a.manager.Get(sessionID)
+	if s == nil {
+		return fail(a.t("unknownDatabase"))
+	}
+	res, err := s.ImportCSVFile(path, mapping)
+	if err != nil {
+		return fail(err.Error())
+	}
+	return map[string]interface{}{"ok": true, "result": res}
+}
+
+// AutoTypeEntry resolves the effective sequence of the entry and types it
+// into the focused window after delayMs (time to switch windows).
+func (a *App) AutoTypeEntry(sessionID, entryID string, delayMs int) map[string]interface{} {
+	s := a.manager.Get(sessionID)
+	if s == nil {
+		return fail(a.t("unknownDatabase"))
+	}
+	actions, seq, err := s.BuildAutoTypeActions(entryID)
+	if err != nil {
+		return fail(err.Error())
+	}
+	if delayMs < 0 {
+		delayMs = 0
+	}
+	if delayMs > 15000 {
+		delayMs = 15000
+	}
+	if delayMs > 0 {
+		time.Sleep(time.Duration(delayMs) * time.Millisecond)
+	}
+	if err := autotype.Execute(actions, autotype.NewExecutor()); err != nil {
+		return fail(fmt.Sprintf("%v (sequence: %s)", err, seq))
+	}
+	return map[string]interface{}{"ok": true}
 }
 
 // ---------- utils ----------

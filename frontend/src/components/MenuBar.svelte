@@ -56,6 +56,13 @@
           <span>{T('menuDatabaseSettings')}</span>
         </div>
         <div class="menu-sep"></div>
+        <div class="menu-item" class:disabled={!hasTabs} onclick={hasTabs ? item(() => window.dispatchEvent(new CustomEvent('keepass:importCsv'))) : undefined}>
+          <span>{T('menuImportCsv')}</span>
+        </div>
+        <div class="menu-item" class:disabled={!hasTabs} onclick={hasTabs ? item(() => window.dispatchEvent(new CustomEvent('keepass:exportCsv'))) : undefined}>
+          <span>{T('menuExportCsv')}</span>
+        </div>
+        <div class="menu-sep"></div>
         <div class="menu-item" class:disabled={!hasTabs} onclick={hasTabs ? item(() => window.dispatchEvent(new CustomEvent('keepass:lock'))) : undefined}>
           <span>{T('lockDatabases')}</span><span class="shortcut">Ctrl+L</span>
         </div>

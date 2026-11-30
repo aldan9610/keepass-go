@@ -6,7 +6,6 @@ package autotype
 import (
 	"fmt"
 	"strings"
-	"time"
 )
 
 // Action is one parsed step of an Auto-Type sequence.
@@ -121,16 +120,9 @@ func Execute(actions []Action, ex Executor) error {
 	return nil
 }
 
-type noopExecutor struct{}
-
-func (noopExecutor) Text(string) error { return nil }
-func (noopExecutor) Key(string) error  { return nil }
-func (noopExecutor) Delay(ms int) {
-	time.Sleep(time.Duration(ms) * time.Millisecond)
-}
-
-// NewExecutor returns the platform executor (noop where injection is unsupported).
-func NewExecutor() Executor { return noopExecutor{} }
+// NewExecutor returns the platform executor (xdotool on Linux, SendInput on
+// Windows). Tests use NewNoopExecutor.
+func NewExecutor() Executor { return newPlatformExecutor() }
 
 // EntryVars builds the placeholder map from entry fields.
 func EntryVars(title, username, password, url, notes string) map[string]string {

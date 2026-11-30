@@ -74,7 +74,10 @@ export function OpenFileDialog2(title, kind) {
   if ((title || '').toLowerCase().includes('hibp') || (title || '').toLowerCase().includes('pwned')) return Promise.resolve('/home/user/pwned-passwords-sha1.txt')
   return Promise.resolve('')
 }
-export function SaveFileDialog2() { return Promise.resolve('') }
+export function SaveFileDialog2(title, kind) {
+  if (kind === 'csv') return Promise.resolve('/home/user/test.csv')
+  return Promise.resolve('')
+}
 export function ConfirmQuestion() { return Promise.resolve(true) }
 export function CreateEntry(_s, _g, in_) {
   const e = { ...in_, id: 'e-new-' + Math.random().toString(36).slice(2, 7), groupId: _g, groupPath: '', expires: in_.expires ?? false, expired: false, hasTotp: false, hasAttachments: false, created: new Date().toISOString(), modified: new Date().toISOString(), autoTypeEnabled: true, autoTypeSequence: in_.autoTypeSequence ?? '', tags: in_.tags ?? [] }
@@ -170,3 +173,32 @@ export function GetStatistics() {
     },
   })
 }
+
+// ---- csv / duplicate / auto-type / drag&drop bindings ----
+
+export function DuplicateEntry(_s, id) {
+  const e = all.find((x) => x.id === id)
+  if (!e) return Promise.resolve({ ok: false, error: 'not found' })
+  const copy = {
+    ...structuredClone(e),
+    id: 'e-copy-' + Math.random().toString(36).slice(2, 7),
+    created: new Date().toISOString(),
+    modified: new Date().toISOString(),
+  }
+  all.push(copy)
+  return Promise.resolve({ ok: true, entry: copy })
+}
+export function MoveGroup() { return Promise.resolve({ ok: true }) }
+export function MoveEntry() { return Promise.resolve({ ok: true }) }
+export function AutoTypeEntry() { return Promise.resolve({ ok: true }) }
+export function ParseCSVHeader() {
+  return Promise.resolve({
+    ok: true,
+    header: ['Group', 'Title', 'Username', 'Password', 'URL', 'Notes', 'TOTP', 'Icon'],
+    mapping: { group: 0, title: 1, username: 2, password: 3, url: 4, notes: 5, totp: 6, icon: 7 },
+  })
+}
+export function ImportDatabaseCSV() {
+  return Promise.resolve({ ok: true, result: { created: 3, skipped: 0, errors: [] } })
+}
+export function ExportDatabaseCSV() { return Promise.resolve({ ok: true }) }

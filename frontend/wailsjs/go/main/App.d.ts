@@ -13,6 +13,8 @@ export function AddCustomIconFromFile(arg1:string,arg2:string):Promise<Record<st
 
 export function AllTags(arg1:string):Promise<Array<string>>;
 
+export function AutoTypeEntry(arg1:string,arg2:string,arg3:number):Promise<Record<string, any>>;
+
 export function CalibrateKdf(arg1:number,arg2:number,arg3:number):Promise<Record<string, any>>;
 
 export function ChangeDatabaseCredentials(arg1:string,arg2:string,arg3:string):Promise<Record<string, any>>;
@@ -43,9 +45,13 @@ export function DeleteGroup(arg1:string,arg2:string,arg3:boolean):Promise<Record
 
 export function DeleteHistoryItem(arg1:string,arg2:string,arg3:number):Promise<Record<string, any>>;
 
+export function DuplicateEntry(arg1:string,arg2:string):Promise<Record<string, any>>;
+
 export function EmptyRecycleBin(arg1:string):Promise<Record<string, any>>;
 
 export function EstimateEntropy(arg1:string):Promise<number>;
+
+export function ExportDatabaseCSV(arg1:string,arg2:string):Promise<Record<string, any>>;
 
 export function GeneratePassword(arg1:db.GeneratorConfig):Promise<main.GeneratorResult>;
 
@@ -71,6 +77,8 @@ export function GetTOTP(arg1:string,arg2:string):Promise<main.TotpResult>;
 
 export function GetTree(arg1:string):Promise<db.GroupNode>;
 
+export function ImportDatabaseCSV(arg1:string,arg2:string,arg3:db.CSVMapping):Promise<Record<string, any>>;
+
 export function ListDatabases():Promise<Array<db.DBInfo>>;
 
 export function LockAll():Promise<Record<string, any>>;
@@ -84,6 +92,8 @@ export function MoveGroup(arg1:string,arg2:string,arg3:string):Promise<Record<st
 export function OpenDatabase(arg1:string,arg2:string,arg3:string):Promise<main.OpenDatabaseResult>;
 
 export function OpenFileDialog2(arg1:string,arg2:string):Promise<string>;
+
+export function ParseCSVHeader(arg1:string):Promise<main.CSVHeaderResult>;
 
 export function Quit():Promise<Record<string, any>>;
 
