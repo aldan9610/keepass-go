@@ -44,7 +44,7 @@ A clean-room reimplementation of a KeePassXC-style password manager built with *
 
 ## Development
 
-Requirements: Go 1.27.4 (pinned in `go.mod`; GOTOOLCHAIN downloads it automatically), Node.js 20+, Wails CLI v2, GTK3 + WebKit2GTK dev packages (Linux).
+Requirements: Go 1.27.3 (pinned in `go.mod`; GOTOOLCHAIN downloads it automatically), Node.js 20+, Wails CLI v2, GTK3 + WebKit2GTK dev packages (Linux).
 
 ```bash
 wails doctor   # check dependencies

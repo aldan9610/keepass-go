@@ -1,6 +1,6 @@
 module keepass-go
 
-go 1.27.4
+go 1.27.3
 
 require (
 	github.com/tobischo/argon2 v0.2.0
