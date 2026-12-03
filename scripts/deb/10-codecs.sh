@@ -18,12 +18,19 @@ export PKG_CONFIG_PATH="$STAGE/lib/keepass-go/webview/lib/pkgconfig:$STAGE/usr/l
 
 mkdir -p "$SRC" "$WKV"
 
-fetch() { # fetch <url> <dest>
-  [ -f "$2" ] || curl -sL --retry 3 -o "$2" "$1"
+fetch() { # fetch <url_primaria> <url_fallback> <dest>
+  local dest="$3"
+  for u in "$1" "$2"; do
+    [ -z "$u" ] && continue
+    if [ -s "$dest" ] && file "$dest" | grep -qE "gzip|xz|Zip|POSIX tar"; then return 0; fi
+    curl -sL --retry 3 -o "$dest" "$u"
+  done
+  file "$dest" | grep -qE "gzip|xz|Zip|POSIX tar" || { echo "FETCH-FALLO: $dest"; exit 1; }
 }
 
 echo "=== dav1d 1.5.4 ==="
-fetch "https://deb.debian.org/debian/pool/main/d/dav1d/dav1d_1.5.4.orig.tar.xz" "$SRC/dav1d.tar.xz"
+fetch "https://deb.debian.org/debian/pool/main/d/dav1d/dav1d_1.5.4.orig.tar.xz" \
+      "https://github.com/videolan/dav1d/archive/refs/tags/1.5.4.tar.gz" "$SRC/dav1d.tar.xz"
 [ -d "$SRC/dav1d-1.5.4" ] || tar xJf "$SRC/dav1d.tar.xz" -C "$SRC"
 cd "$SRC/dav1d-1.5.4"
 meson setup build -Dprefix=/tmp/stage -Dlibdir=lib/keepass-go/webview/lib \
@@ -33,8 +40,8 @@ ninja -C build -j"$(nproc)"
 ninja -C build install
 
 echo "=== libavif 1.3.0 ==="
-fetch "https://deb.debian.org/debian/pool/main/a/libavif/libavif_1.3.0.orig.tar.gz" "$SRC/libavif.tar.gz" || \
-  fetch "https://github.com/AOMediaCodec/libavif/archive/refs/tags/v1.3.0.tar.gz" "$SRC/libavif.tar.gz"
+fetch "https://deb.debian.org/debian/pool/main/liba/libavif/libavif_1.3.0.orig.tar.gz" \
+      "https://github.com/AOMediaCodec/libavif/archive/refs/tags/v1.3.0.tar.gz" "$SRC/libavif.tar.gz"
 [ -d "$SRC/libavif-1.3.0" ] || tar xzf "$SRC/libavif.tar.gz" -C "$SRC"
 cd "$SRC/libavif-1.3.0"
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
@@ -46,7 +53,8 @@ ninja -C build -j"$(nproc)"
 ninja -C build install
 
 echo "=== highway 1.2.0 ==="
-fetch "https://deb.debian.org/debian/pool/main/h/highway/highway_1.2.0.orig.tar.gz" "$SRC/highway.tar.gz"
+fetch "https://deb.debian.org/debian/pool/main/h/highway/highway_1.2.0.orig.tar.gz" \
+      "https://github.com/google/highway/archive/refs/tags/1.2.0.tar.gz" "$SRC/highway.tar.gz"
 [ -d "$SRC/highway-1.2.0" ] || tar xzf "$SRC/highway.tar.gz" -C "$SRC"
 cd "$SRC/highway-1.2.0"
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
@@ -57,7 +65,8 @@ ninja -C build -j"$(nproc)"
 ninja -C build install
 
 echo "=== libjxl 0.11.2 ==="
-fetch "https://deb.debian.org/debian/pool/main/j/jpeg-xl/jpeg-xl_0.11.2.orig.tar.gz" "$SRC/libjxl.tar.gz"
+fetch "https://deb.debian.org/debian/pool/main/j/jpeg-xl/jpeg-xl_0.11.2.orig.tar.gz" \
+      "https://github.com/libjxl/libjxl/archive/refs/tags/v0.11.2.tar.gz" "$SRC/libjxl.tar.gz"
 rm -rf "$SRC/libjxl-0.11.2"
 tar xzf "$SRC/libjxl.tar.gz" -C "$SRC"
 # el tarball de Debian deja third_party/ vacío: completar skcms
@@ -76,8 +85,8 @@ ninja -C build -j"$(nproc)"
 ninja -C build install
 
 echo "=== woff2 1.0.2 (brotli del sistema) ==="
-fetch "https://deb.debian.org/debian/pool/main/w/woff2/woff2_1.0.2.orig.tar.gz" "$SRC/woff2.tar.gz" || \
-  fetch "https://github.com/google/woff2/archive/refs/tags/v1.0.2.tar.gz" "$SRC/woff2.tar.gz"
+fetch "https://deb.debian.org/debian/pool/main/w/woff2/woff2_1.0.2.orig.tar.gz" \
+      "https://github.com/google/woff2/archive/refs/tags/v1.0.2.tar.gz" "$SRC/woff2.tar.gz"
 rm -rf "$SRC/woff2-1.0.2"
 tar xzf "$SRC/woff2.tar.gz" -C "$SRC"
 cd "$SRC/woff2-1.0.2"
