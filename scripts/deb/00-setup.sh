@@ -15,7 +15,7 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
   libgl-dev libegl-dev libgles-dev \
   libwayland-dev wayland-protocols \
   libxkbcommon-dev libxdamage-dev libxcomposite-dev libxrandr-dev libxtst-dev \
-  libatspi2.0-dev libicu-dev libbrotli-dev liblcms2-dev \
+  libatspi2.0-dev libicu-dev libbrotli-dev liblcms2-dev libwebp-dev \
   libjpeg-dev libpng-dev libsqlite3-dev libxml2-dev libxslt1-dev \
   bubblewrap shared-mime-info heif-gdk-pixbuf libheif1 \
   gstreamer1.0-plugins-base gstreamer1.0-plugins-good \
