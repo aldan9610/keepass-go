@@ -10,7 +10,7 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
   libsoup-3.0-dev libsecret-1-dev libenchant-2-dev libhyphen-dev \
   libgcrypt20-dev libtasn1-6-dev libseccomp-dev \
   libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
-  libgstreamer-plugins-bad1.0-dev \
+  libgstreamer-plugins-bad1.0-dev libunwind-dev \
   libepoxy-dev libgbm-dev libdrm-dev \
   libgl-dev libegl-dev libgles-dev \
   libwayland-dev wayland-protocols \
